@@ -43,7 +43,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <style>.demo-bar{display:none;position:sticky;top:0;z-index:120;background:repeating-linear-gradient(135deg,#FFDB3C 0 18px,#FFD000 18px 36px);color:#18100A;font:700 .9rem 'Plus Jakarta Sans';padding:8px max(4vw,16px);gap:12px;align-items:center;flex-wrap:wrap}
 body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:999px;border:0;background:#18100A;color:#FFDB3C;font-weight:800;padding:0 14px;cursor:pointer}
-.tv-demo{display:none;position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);z-index:8;font:800 .95em 'Space Grotesk';letter-spacing:.18em;padding:.4em 1.2em;border-radius:999px;background:#FFDB3C;color:#18100A}body.demo .tv-demo{display:block}</style>
+.tv-demo{display:none;position:absolute;right:9vw;top:2.2vh;z-index:8;font:800 .95em 'Space Grotesk';letter-spacing:.18em;padding:.4em 1.2em;border-radius:999px;background:#FFDB3C;color:#18100A}body.demo .tv-demo{display:block}</style>
 <div class="demo-bar" role="note">DEMONSTRAÇÃO · dados fictícios para mostrar o funcionamento · mês simulado: <b id="demoMonth">largada</b><button type="button" id="demoNext">Avançar 1 mês</button><span style="font-weight:600">Os meses avançam sozinhos; as viradas aparecem como anúncios.</span></div>
 <header class="top"><div class="wrap">
   <div class="brand"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M7 2C7 2 1 10 1 14a6 6 0 0 0 12 0C13 10 7 2 7 2Z" fill="#ED2393"/><path d="M17 8s-5 7-5 10.5a5 5 0 0 0 10 0C22 15 17 8 17 8Z" fill="#FF6B35"/><path d="M27 4s-6 8-6 12a6 6 0 0 0 12 0c0-4-6-12-6-12Z" fill="#FFDB3C"/></svg>
@@ -811,7 +811,7 @@ function enterTV(){ if (!DATA) return; document.body.classList.add("tv"); TVS.cy
   $("#tv").classList.toggle("needfs", !document.fullscreenElement); if (location.hash !== "#tv") history.replaceState(null, "", "#tv"); }
 function exitTV(){ document.body.classList.remove("tv"); cancelAnimationFrame(TVS.raf); if (TVS.chart){ TVS.chart.destroy(); TVS.chart = null; } $("#stage").innerHTML = "";
   WAKE?.release?.().catch(()=>{}); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); if (location.hash === "#tv") history.replaceState(null, "", location.pathname + location.search); }
-function updTV(){ $("#tvUpd").textContent = DEMO ? `DEMONSTRAÇÃO · dados fictícios · ${DEMO_K ? MESX[DEMO_K - 1] : "largada"}` : LOADED_AT ? "Planilha lida às " + LOADED_AT.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }) : ""; }
+function updTV(){ $("#tvUpd").textContent = DEMO ? `Mês simulado: ${DEMO_K ? MESX[DEMO_K - 1] : "largada"}` : LOADED_AT ? "Planilha lida às " + LOADED_AT.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }) : ""; }
 async function fullscreen(){ try{ if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }catch(e){ toast({ title:"Tela cheia indisponível", text:"Use a tecla F11 do navegador para ocupar a tela toda." }); } }
 document.addEventListener("fullscreenchange", () => $("#tv").classList.toggle("needfs", !document.fullscreenElement && document.body.classList.contains("tv")));
 let IDLE = null; $("#tv").addEventListener("mousemove", () => { $("#tv").classList.remove("idle"); clearTimeout(IDLE); IDLE = setTimeout(() => $("#tv").classList.add("idle"), 3000); });
