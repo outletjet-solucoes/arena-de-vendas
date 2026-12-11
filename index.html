@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena de Vendas OutletJet — Demonstração</title>
+<meta name="claude:search" content="Painel de competição comercial em tempo real: ranking de vendedores com pódio, quanto falta para ultrapassar o próximo colocado, gráficos de evolução e metas, e modo TV com telas que giram sozinhas. Visual de placar de campeonato com as cores magenta, laranja e amarelo da marca. Também chamado de leaderboard de vendas ou dashboard de metas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: placar de campeonato dentro do painel corporativo da OutletJet — direto, vibrante, legível a 5 metros.
+   IDEA: o placar eletrônico de uma arena: pódio, raias de corrida e alertas de virada.
+   PICTURE: pódio com medalhas e as raias da corrida até a meta.
+   COLOUR/TYPE: identidade do site OutletJet — magenta #ED2393 → laranja #FF6B35 → amarelo #FFDB3C sobre grafite #0B0A0A e papel #FAF9F6; Sora (títulos em caixa alta), Plus Jakarta Sans (texto), Space Grotesk (números).
+   LAYOUT: cabeçalho escuro fixo, faixa-placar escura, seções claras; no modo TV uma tela por vez, em tela cheia. */
+:root{--bg:#FAF9F6;--surface:#fff;--surface-2:#F2F0EA;--border:#E7E2D8;--text:#18140F;--muted:#58524A;--faint:#8A8377;--accent:#C2185B;
+--inv-bg:#0B0A0A;--inv-surface:#171414;--inv-surface-2:#1F1B1A;--inv-border:#342E2C;--inv-text:#F8F6F3;--inv-muted:#B8B0A9;
+--g1:#ED2393;--g2:#FF6B35;--g3:#FFDB3C;--grad:linear-gradient(120deg,var(--g1),var(--g2) 55%,var(--g3));
+--gold:#E8B923;--silver:#AEB6BF;--bronze:#C27C3A;--up:#1FA463;--down:#E0364F;--shadow:0 16px 36px rgba(180,40,110,.12),0 2px 10px rgba(24,20,15,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:3px;background:var(--grad);z-index:200}
+h1,h2,h3{font-family:Sora,'Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+.num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--inv-bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--inv-border);color:var(--inv-text)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;letter-spacing:.03em}
+.brand svg{width:34px;height:30px}.brand small{display:block;font:600 .72rem 'Space Grotesk';letter-spacing:.08em;color:var(--g3);text-transform:uppercase}
+.nav{display:flex;gap:18px;margin-inline-start:auto;flex-wrap:wrap}.nav a{color:var(--inv-muted);text-decoration:none;font-weight:600;font-size:.9rem;padding:6px 2px;border-bottom:2px solid transparent}.nav a:hover{color:var(--inv-text);border-color:var(--g3)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--inv-border);background:var(--inv-surface);color:var(--inv-text);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--g2)}.btn.hot{background:var(--grad);border:0;color:#18100A}
+.status{font:500 .8rem 'Space Grotesk';color:var(--inv-muted)}
+@media(max-width:760px){.nav{display:none}.top .wrap{gap:10px}.status{order:5;width:100%}}
+</style>
+<style>.demo-bar{display:none;position:sticky;top:0;z-index:120;background:repeating-linear-gradient(135deg,#FFDB3C 0 18px,#FFD000 18px 36px);color:#18100A;font:700 .9rem 'Plus Jakarta Sans';padding:8px max(4vw,16px);gap:12px;align-items:center;flex-wrap:wrap}
+body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:999px;border:0;background:#18100A;color:#FFDB3C;font-weight:800;padding:0 14px;cursor:pointer}
+.tv-demo{display:none;position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);z-index:8;font:800 .95em 'Space Grotesk';letter-spacing:.18em;padding:.4em 1.2em;border-radius:999px;background:#FFDB3C;color:#18100A}body.demo .tv-demo{display:block}</style>
+<div class="demo-bar" role="note">DEMONSTRAÇÃO · dados fictícios para mostrar o funcionamento · mês simulado: <b id="demoMonth">largada</b><button type="button" id="demoNext">Avançar 1 mês</button><span style="font-weight:600">Os meses avançam sozinhos; as viradas aparecem como anúncios.</span></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M7 2C7 2 1 10 1 14a6 6 0 0 0 12 0C13 10 7 2 7 2Z" fill="#ED2393"/><path d="M17 8s-5 7-5 10.5a5 5 0 0 0 10 0C22 15 17 8 17 8Z" fill="#FF6B35"/><path d="M27 4s-6 8-6 12a6 6 0 0 0 12 0c0-4-6-12-6-12Z" fill="#FFDB3C"/></svg>
+    <div>OUTLETJET<small>Arena de Vendas</small></div></div>
+  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
+  <span class="status" id="status">Carregando dados…</span>
+  <button class="btn" id="btnRefresh" type="button">Atualizar</button>
+  <button class="btn hot" id="btnTv" type="button">Iniciar transmissão</button>
+</div></header>
+
+<style>
+.alerts{position:fixed;inset:80px 16px auto auto;z-index:150;display:grid;gap:10px;width:min(420px,calc(100vw - 32px))}
+.alert{background:var(--inv-surface);color:var(--inv-text);border-radius:16px;padding:14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid var(--inv-border);position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.16,1,.3,1)}
+.alert::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--grad)}
+.alert b{display:block;font-family:Sora;text-transform:uppercase;font-size:.95rem}.alert span{color:var(--inv-muted);font-size:.9rem}
+@keyframes pop{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
+</style>
+<div class="alerts" id="alerts" aria-live="polite"></div>
+
+<style>
+.hero{background:var(--inv-bg);color:var(--inv-text);padding:clamp(28px,4vw,56px) 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60% 40%;height:120%;background:radial-gradient(closest-side,rgba(237,35,147,.25),transparent);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:end}
+.hero h1{font-size:clamp(34px,5vw,52px);color:var(--inv-text)}
+.hero .lead{color:var(--inv-muted);margin:12px 0 20px;max-width:46ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--inv-surface);border:1px solid var(--inv-border);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:.78rem;color:var(--inv-muted);font-weight:600}.kpi b{font:700 clamp(20px,2.4vw,28px) 'Space Grotesk';white-space:nowrap}
+.metric{display:inline-flex;background:var(--inv-surface);border:1px solid var(--inv-border);border-radius:999px;padding:4px;margin-top:16px}
+.metric button{border:0;background:none;color:var(--inv-muted);min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;cursor:pointer}
+.metric button[aria-pressed=true]{background:var(--grad);color:#18100A}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;min-height:340px}
+.step{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.step .who{font-family:Sora;font-weight:800;text-transform:uppercase;font-size:clamp(16px,2vw,24px)}
+.step .val{font:700 clamp(15px,1.6vw,20px) 'Space Grotesk';color:var(--inv-muted)}
+.block{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font:800 clamp(34px,5vw,64px) Sora;color:rgba(0,0,0,.55);position:relative;transition:height .8s cubic-bezier(.16,1,.3,1)}
+.p1 .block{height:200px;background:linear-gradient(180deg,var(--g3),#F2B705)}.p2 .block{height:150px;background:linear-gradient(180deg,#E9ECEF,var(--silver))}.p3 .block{height:115px;background:linear-gradient(180deg,#F0B27A,var(--bronze))}
+.medal{width:64px;height:64px}
+.av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:800 26px Sora;color:#fff;border:3px solid var(--inv-bg);box-shadow:0 0 0 3px var(--c,#555)}
+.empty-note{grid-column:1/-1;color:var(--inv-muted);text-align:center;font-size:.95rem}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.podium{min-height:290px}}
+</style>
+<section class="hero" id="placar"><div class="wrap">
+  <div>
+    <h1 id="heroTitle">Placar de vendas 2027</h1>
+    <p class="lead" id="heroLead">Quem está na frente, quanto cada um já vendeu e quanto falta para subir no ranking.</p>
+    <div class="kpis" id="kpis"></div>
+
+  </div>
+  <div class="podium" id="podium" aria-label="Pódio"></div>
+</div></section>
+
+<style>
+.band{padding:clamp(32px,4vw,64px) 0}
+.band h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+.rank th{font:600 .78rem 'Plus Jakarta Sans';color:var(--faint);text-align:right;padding:12px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+.rank th:nth-child(-n+3){text-align:left}
+.rank td{padding:14px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.rank td:nth-child(-n+3){text-align:left}
+.rank tr:last-child td{border-bottom:0}
+.pos{font:800 1.4rem Sora;display:flex;align-items:center;gap:8px}
+.mv{font:700 .78rem 'Space Grotesk';padding:2px 7px;border-radius:999px}.mv.up{background:#DDF5E8;color:#0E7A44}.mv.dn{background:#FDE3E7;color:#B4142F}.mv.eq{background:var(--surface-2);color:var(--faint)}
+.seller{display:flex;align-items:center;gap:10px;font-weight:700}.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;min-width:110px}.bar i{display:block;height:100%;border-radius:inherit;transition:width .8s cubic-bezier(.16,1,.3,1)}
+.scroll{overflow-x:auto}
+</style>
+<section class="band" id="ranking"><div class="wrap">
+  <h2>Ranking geral</h2>
+  <p class="sub" id="rankSub">Ordenado pelo % da meta atingido até o mês. Seta = posições ganhas ou perdidas desde o mês anterior; p.p. = pontos percentuais.</p>
+  <div class="card scroll"><table class="rank"><thead><tr><th>Posição</th><th></th><th>Vendedor</th><th>% da meta até o mês</th><th>% da meta do ano</th><th>Falta p/ subir</th><th>Clientes que compraram</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+</div></section>
+
+<style>
+.duel{background:var(--surface-2)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--border);background:var(--surface);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.duel-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.msg{padding:clamp(20px,3vw,32px);background:var(--inv-bg);color:var(--inv-text);border-radius:18px;position:relative;overflow:hidden}
+.msg::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--grad)}
+.msg p{font:700 clamp(20px,2.4vw,30px)/1.25 Sora;margin:0;text-wrap:balance}.msg p em{font-style:normal;color:var(--g3)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--inv-surface);border:1px solid var(--inv-border);border-radius:14px;padding:12px 14px}.fact span{display:block;font-size:.78rem;color:var(--inv-muted)}.fact b{font:700 1.15rem 'Space Grotesk'}
+.track{padding:20px}.track h3{font-size:1rem;margin-bottom:14px}
+.lane{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:12px 0;font-weight:700;font-size:.92rem}
+.road{position:relative;height:34px;border-radius:10px;background:repeating-linear-gradient(90deg,var(--surface-2) 0 18px,#ECE8DF 18px 20px)}
+.road .fill{position:absolute;inset:0 auto 0 0;border-radius:10px;opacity:.28;transition:width .9s cubic-bezier(.16,1,.3,1)}
+.road .run{position:absolute;top:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;transform:translateY(-50%);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:left .9s cubic-bezier(.16,1,.3,1)}
+.road .goal{position:absolute;inset:-6px auto -6px 100%;width:3px;margin-left:-3px;background:repeating-linear-gradient(180deg,#18140F 0 5px,#fff 5px 10px)}
+.lane .v{text-align:right;font-family:'Space Grotesk'}
+.h2h{padding:20px}.h2h-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select{min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:0 12px;font-size:16px}
+@media(max-width:900px){.duel-grid{grid-template-columns:1fr}.lane{grid-template-columns:80px minmax(0,1fr) 80px}}
+</style>
+<section class="band duel" id="duelo"><div class="wrap">
+  <h2>Sua corrida</h2>
+  <p class="sub">Escolha um vendedor para ver a posição dele, quem está logo à frente e quantos pontos percentuais faltam para subir.</p>
+  <div class="chips" id="chips" role="group" aria-label="Vendedor"></div>
+  <div class="duel-grid">
+    <div class="msg"><p id="duelMsg"></p><div class="facts" id="duelFacts"></div></div>
+    <div class="card track"><h3>Corrida até a meta do ano</h3><div id="lanes"></div><p class="sub" style="margin:8px 0 0;font-size:.85rem">A bandeira é 100% da meta do ano.</p></div>
+  </div>
+  <div class="card h2h" style="margin-top:18px">
+    <div class="h2h-head"><h3 style="font-size:1rem">Mano a mano: % da meta de cada mês</h3><label for="rival" style="margin-inline-start:auto;font-weight:600">Comparar com</label><select id="rival"></select></div>
+    <div class="fig" style="height:300px;position:relative"><canvas id="cH2H"></canvas></div>
+  </div>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.chart{padding:18px 18px 12px}.chart h3{font-size:1rem}.chart p{color:var(--muted);font-size:.88rem;margin:4px 0 10px}
+.fig{position:relative;height:300px}.chart.wide{grid-column:1/-1}
+.nodata{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-weight:600;text-align:center;padding:20px;pointer-events:none}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="graficos"><div class="wrap">
+  <h2>Gráficos da competição</h2>
+  <p class="sub">Tudo em percentual da meta, calculado a partir das abas dos vendedores na planilha Metas Comerciais 2027.</p>
+  <div class="grid">
+    <div class="card chart wide"><h3>Evolução (% da meta do ano, acumulado)</h3><p>Quem acelerou e quem ficou para trás mês a mês.</p><div class="fig"><canvas id="cEvol"></canvas></div></div>
+    <div class="card chart"><h3>% da meta atingido até o mês</h3><p>O critério do ranking.</p><div class="fig"><canvas id="cTotal"></canvas></div></div>
+    <div class="card chart"><h3>Meta do ano: atingido x pendente</h3><p>Em % da meta anual de cada vendedor.</p><div class="fig"><canvas id="cMetas"></canvas></div></div>
+    <div class="card chart"><h3>Participação no total vendido</h3><p id="partNote">Fatia de cada vendedor nas vendas da equipe.</p><div class="fig"><canvas id="cPart"></canvas></div></div>
+    <div class="card chart"><h3>Distância para o líder</h3><p>Em pontos percentuais atrás do 1º colocado.</p><div class="fig"><canvas id="cGap"></canvas></div></div>
+    <div class="card chart wide"><h3>Desempenho mês a mês</h3><p>% da meta de cada mês alcançado por vendedor.</p><div class="fig"><canvas id="cMes"></canvas></div></div>
+  </div>
+</div></section>
+
+<style>
+.cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.cli table td,.cli table th{padding:10px 14px;border-bottom:1px solid var(--border);text-align:right}
+.cli table td:first-child,.cli table th:first-child{text-align:left}
+.cli th{font:600 .78rem 'Plus Jakarta Sans';color:var(--faint)}
+.cli td:first-child{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}.stat b{font-family:'Space Grotesk'}
+@media(max-width:820px){.cli{grid-template-columns:1fr}}
+</style>
+<section class="band" id="clientes" style="background:var(--surface-2)"><div class="wrap">
+  <h2>Clientes de <span id="cliName">—</span></h2>
+  <p class="sub">Os clientes com maior peso nas vendas do vendedor escolhido em "Sua corrida", em % do que ele vendeu.</p>
+  <div class="cli">
+    <div class="card scroll"><table><thead><tr><th>Cliente</th><th>Cidade / UF</th><th>% das vendas</th></tr></thead><tbody id="cliBody"></tbody></table></div>
+    <div class="card" id="cliStats"></div>
+  </div>
+</div></section>
+
+<style>
+.notes{padding:40px 0 64px;color:var(--muted);font-size:.92rem}.notes ul{padding-left:20px}.notes li{margin:6px 0}
+footer{background:var(--inv-bg);color:var(--inv-muted);padding:22px 0;font-size:.85rem}
+</style>
+<section class="notes"><div class="wrap">
+  <h2 style="font-size:1.1rem;margin-bottom:10px">Sobre os dados</h2>
+  <ul id="dataNotes"></ul>
+</div></section>
+<footer><div class="wrap">OutletJet Soluções Industriais · Arena de Vendas · percentuais da planilha Metas Comerciais 2027</div></footer>
+
+<style>
+/* ================= TRANSMISSÃO (MODO TV) ================= */
+#tv{position:fixed;inset:0;z-index:300;background:#070606;color:#F8F6F3;display:none;overflow:hidden;font-size:clamp(13px,1.12vw,34px);cursor:default}
+#tv.idle{cursor:none}
+body.tv{overflow:hidden}body.tv #tv{display:block}
+.tv-bg{position:absolute;inset:-25%;background:radial-gradient(38% 34% at 22% 30%,rgba(237,35,147,.34),transparent 70%),radial-gradient(34% 30% at 78% 72%,rgba(255,107,53,.26),transparent 70%),radial-gradient(28% 28% at 62% 12%,rgba(255,219,60,.14),transparent 70%);filter:blur(24px);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(5%,-4%) rotate(8deg) scale(1.1)}}
+.tv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:7vh 7vh;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%)}
+.tv-head{position:absolute;inset:0 0 auto;height:8vh;display:flex;align-items:center;gap:1.6vw;padding:0 3vw;z-index:5}
+.tv-head .brand{font-size:1.35em}.tv-head .brand svg{width:2.1em;height:1.9em}
+.live{display:inline-flex;align-items:center;gap:.5em;font:700 .85em 'Space Grotesk';letter-spacing:.18em;padding:.35em .9em;border-radius:999px;background:rgba(237,35,147,.16);border:1px solid rgba(237,35,147,.5)}
+.live i{width:.6em;height:.6em;border-radius:50%;background:#ED2393;box-shadow:0 0 0 0 rgba(237,35,147,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 .7em rgba(237,35,147,0)}100%{box-shadow:0 0 0 0 rgba(237,35,147,0)}}
+.tv-upd{color:#B8B0A9;font-size:.85em}.tv-clock{margin-inline-start:auto;font:700 1.7em 'Space Grotesk'}
+.tv-ctrl{position:absolute;right:3vw;bottom:7.5vh;display:flex;gap:.6em;z-index:6;transition:opacity .4s}
+#tv.idle .tv-ctrl{opacity:0;pointer-events:none}
+.tv-ctrl button{min-height:44px;min-width:44px;padding:0 1em;border-radius:999px;border:1px solid #342E2C;background:rgba(23,20,20,.85);color:#F8F6F3;font-weight:700;cursor:pointer;font-size:.85em;backdrop-filter:blur(6px)}
+.tv-ctrl button:hover{border-color:#FF6B35}
+.tv-foot{position:absolute;inset:auto 0 0;height:6vh;display:flex;align-items:center;gap:1.4em;padding:0 3vw;z-index:5;color:#B8B0A9;font-size:.85em}
+.prog{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--grad)}
+.nextup b{color:#F8F6F3}
+.paused-tag{display:none;font:700 .85em 'Space Grotesk';letter-spacing:.15em;color:#FFDB3C}#tv.paused .paused-tag{display:inline}
+.scene{position:absolute;inset:8vh 0 6vh;padding:2vh 4vw;display:flex;flex-direction:column;justify-content:center;opacity:0;z-index:2}
+.scene.in{animation:sIn 1.1s cubic-bezier(.16,1,.3,1) forwards}.scene.out{animation:sOut .75s ease forwards}
+@keyframes sIn{from{opacity:0;transform:scale(.94);filter:blur(14px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes sOut{from{opacity:1}to{opacity:0;transform:scale(1.05);filter:blur(12px)}}
+.kicker{display:inline-flex;align-items:center;gap:.8em;font:700 1.15em 'Space Grotesk';letter-spacing:.32em;text-transform:uppercase;color:#FFDB3C}
+.kicker::before{content:"";width:3em;height:3px;background:var(--grad);border-radius:3px}
+.hl{font:800 3.4em/1.02 Sora;text-transform:uppercase;margin:.25em 0;text-wrap:balance}
+.giant{font:800 7.2em/.95 Sora;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.gt,.gt .ch{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.giant.gt{background:none}
+.ch{display:inline-block;opacity:0;transform:translateY(.5em) scale(.8);animation:chIn .75s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i) * 70ms + var(--d,.35s))}
+@keyframes chIn{to{opacity:1;transform:none}}
+.rv{opacity:0;animation:up .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.muted{color:#B8B0A9}.big-num{font:700 3.2em/1 'Space Grotesk';font-variant-numeric:tabular-nums}
+.center{align-items:center;text-align:center}
+/* troféu e raios */
+.rays{position:absolute;left:50%;top:50%;width:150vh;height:150vh;margin:-75vh 0 0 -75vh;background:repeating-conic-gradient(from 0deg,rgba(255,219,60,.09) 0 8deg,transparent 8deg 22deg);border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 62%);mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 40s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.trophy{width:9em;height:9em;filter:drop-shadow(0 1.2em 2.4em rgba(255,180,0,.35));animation:drop 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes drop{from{transform:translateY(-60px) scale(.6);opacity:0}}
+.pill{display:inline-flex;gap:.6em;align-items:center;padding:.5em 1.2em;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-weight:700}
+/* pódio */
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:2.2vw;height:56vh;margin-top:1vh}
+.pstep{display:flex;flex-direction:column;align-items:center;gap:.6em;text-align:center}
+.pstep .nm{font:800 2em Sora;text-transform:uppercase}.pstep .vl{font:700 1.6em 'Space Grotesk'}
+.pblock{width:100%;border-radius:.6em .6em 0 0;display:grid;place-items:start center;padding-top:.3em;font:800 5em Sora;color:rgba(0,0,0,.5);transform-origin:bottom;animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d)}
+@keyframes grow{from{transform:scaleY(0)}}
+.p1 .pblock{height:25vh;background:linear-gradient(180deg,#FFE066,#F2B705)}.p2 .pblock{height:17vh;background:linear-gradient(180deg,#EEF1F4,#AEB6BF)}.p3 .pblock{height:12vh;background:linear-gradient(180deg,#F3B987,#C27C3A)}
+.pmedal{width:4.4em;height:4.4em;animation:drop 1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d)}
+.pav{width:4.6em;height:4.6em;border-radius:50%;display:grid;place-items:center;font:800 1.6em Sora;color:#fff;box-shadow:0 0 0 .2em #070606,0 0 0 .4em var(--c)}
+/* disputa */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw;margin:3vh 0}
+.vs .side{text-align:center}.vs .nm{font:800 4.4em/1 Sora;text-transform:uppercase}
+.vsb{width:3.4em;height:3.4em;border-radius:50%;display:grid;place-items:center;font:800 1.6em Sora;background:var(--grad);color:#18100A;box-shadow:0 0 3em rgba(237,35,147,.5);animation:vsPop 1s cubic-bezier(.34,1.56,.64,1) .5s both}
+@keyframes vsPop{from{transform:scale(0) rotate(-90deg)}}
+.race{display:grid;gap:2.4vh;margin-top:1vh}
+.rl{display:grid;grid-template-columns:9em minmax(0,1fr) 9em;align-items:center;gap:1.4vw;font-weight:700;font-size:1.3em}
+.trk{position:relative;height:5.5vh;border-radius:1em;background:rgba(255,255,255,.06);overflow:hidden}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:1em;width:0;transition:width 2.2s cubic-bezier(.16,1,.3,1)}
+.trk i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,rgba(255,255,255,.35));animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{from{opacity:.2}50%{opacity:.8}to{opacity:.2}}
+.rl b{text-align:right;font-family:'Space Grotesk'}
+.callout{margin-top:4vh;font:700 2.2em/1.2 Sora;text-align:center;text-wrap:balance}.callout em{font-style:normal;color:#FFDB3C}
+/* ranking estilo lista */
+.rk{display:grid;gap:1.5vh;margin-top:2vh}
+.rrow{display:grid;grid-template-columns:3.4em 3.4em 3.6em minmax(0,1.1fr) minmax(0,1.6fr) 8em 9.5em;align-items:center;gap:1.2vw;padding:1.5vh 1.4vw;border-radius:1.1em;background:rgba(23,20,20,.78);border:1px solid #2A2423;font-size:1.25em;opacity:0;animation:slideIn .8s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+.rrow.lead{background:linear-gradient(90deg,rgba(255,219,60,.16),rgba(23,20,20,.8) 60%);border-color:rgba(255,219,60,.55)}
+.rrow .p{font:800 2em Sora}.rrow .nm{font:800 1.25em Sora;text-transform:uppercase}
+.rrow .av{width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;font:800 .9em Sora;color:#fff}
+.rbar{height:1.1vh;min-height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.rbar i{display:block;height:100%;width:0;border-radius:inherit;transition:width 1.8s cubic-bezier(.16,1,.3,1)}
+.rrow b{font-family:'Space Grotesk';text-align:right}.chipm{font:700 .8em 'Space Grotesk';padding:.25em .6em;border-radius:999px;text-align:center}
+.chipm.up{background:rgba(31,164,99,.2);color:#4ADE80}.chipm.dn{background:rgba(224,54,79,.2);color:#FF6B81}.chipm.eq{background:rgba(255,255,255,.06);color:#8A8377}
+/* barras do mês / meta */
+.mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.8vw;align-items:end;height:26vh;margin-top:3vh}
+.mbars div{display:flex;flex-direction:column;align-items:center;gap:.4em;height:100%;justify-content:flex-end;font:600 .85em 'Space Grotesk';color:#8A8377}
+.mbars i{width:100%;border-radius:.5em .5em 0 0;background:rgba(255,255,255,.12);height:0;transition:height 1.6s cubic-bezier(.16,1,.3,1)}
+.mbars .hot i{background:var(--grad)}.mbars .hot{color:#FFDB3C}
+.goal{position:absolute;top:-6px;bottom:-6px;right:0;width:6px;background:repeating-linear-gradient(180deg,#fff 0 7px,#18140F 7px 14px)}
+.runner{position:absolute;top:50%;width:4.6vh;height:4.6vh;margin-left:-2.3vh;border-radius:50%;transform:translateY(-50%);border:3px solid #070606;box-shadow:0 0 1.4em var(--c);left:0;transition:left 2.2s cubic-bezier(.16,1,.3,1)}
+.kpis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:3vh}
+.kb{padding:2.4vh 1.6vw;border-radius:1.2em;background:rgba(23,20,20,.8);border:1px solid #2A2423}.kb span{display:block;color:#B8B0A9;font-weight:600}.kb b{font:700 2.6em 'Space Grotesk';white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center;height:100%}
+.chartbox{position:relative;height:58vh}
+/* ANÚNCIO DE VIRADA */
+.ann{inset:0;padding:0;z-index:4;background:#050404}
+.stg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 5vw;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.stg.show{opacity:1;visibility:visible}
+.siren{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(237,35,147,.0),transparent 60%);animation:siren 1.1s ease-in-out infinite}
+@keyframes siren{0%,100%{background:radial-gradient(circle at 30% 50%,rgba(237,35,147,.35),transparent 55%)}50%{background:radial-gradient(circle at 70% 50%,rgba(255,107,53,.35),transparent 55%)}}
+.ring{width:22vh;height:22vh;border-radius:50%;border:3px solid rgba(255,219,60,.7);animation:ring 1.4s ease-out infinite}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
+.scan{font:700 1.4em 'Space Grotesk';letter-spacing:.5em;color:#FFDB3C;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.slam{font:800 6.2em/1 Sora;text-transform:uppercase;text-wrap:balance;animation:slam .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slam{from{transform:scale(2.6);opacity:0;filter:blur(18px)}60%{opacity:1}to{transform:none;filter:none}}
+.shake{animation:shake .5s .55s both}@keyframes shake{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+.swap{position:relative;width:min(70vw,62em);height:30vh;margin:3vh auto 0}
+.scard{position:absolute;left:0;right:0;height:12vh;display:grid;grid-template-columns:4em 1fr auto;align-items:center;gap:1.4vw;padding:0 2vw;border-radius:1.2em;background:rgba(23,20,20,.92);border:2px solid #342E2C;font-size:1.5em;transition:top 1.4s cubic-bezier(.65,0,.35,1),border-color .6s,box-shadow .6s}
+.scard .p{font:800 1.8em Sora}.scard .nm{font:800 1.3em Sora;text-transform:uppercase;text-align:left}.scard b{font-family:'Space Grotesk'}
+.scard.win{border-color:#FFDB3C;box-shadow:0 0 3em rgba(255,219,60,.35)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.go{animation:flash .9s ease-out}@keyframes flash{from{opacity:.85}to{opacity:0}}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}.confetti i{position:absolute;top:-5vh;width:.8em;height:1.5em;border-radius:3px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.burst{position:absolute;width:2vh;height:2vh;border-radius:50%;pointer-events:none;animation:burst 1.6s ease-out infinite;animation-delay:var(--d)}
+@keyframes burst{from{box-shadow:0 0 0 0 var(--c);opacity:1;transform:scale(.2)}to{box-shadow:0 0 0 26vh transparent;opacity:0;transform:scale(1)}}
+.preview{position:absolute;top:10vh;left:50%;transform:translateX(-50%);z-index:9;font:700 1em 'Space Grotesk';letter-spacing:.2em;padding:.5em 1.4em;border-radius:999px;background:#FFDB3C;color:#18100A}
+.tv-start{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);z-index:7;display:none}
+#tv.needfs .tv-start{display:block}
+/* ajustes */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(11,10,10,.6)}
+.dlg{padding:24px}.dlg h3{font-size:1.2rem;margin-bottom:12px}.dlg label{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600}
+.dlg input[type=number],.dlg input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--border);padding:0 12px;font-size:16px;width:100%}
+.dlg input[type=checkbox]{width:20px;height:20px;accent-color:var(--g1)}
+.dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dlg .act{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dlg .btn{background:var(--surface-2);color:var(--text);border-color:var(--border)}.dlg .btn.hot{background:var(--grad);color:#18100A}
+.hint{font-size:.85rem;color:var(--muted)}
+</style>
+<div id="tv" role="region" aria-label="Transmissão para TV">
+  <div class="tv-bg"></div><div class="tv-grid"></div><div class="tv-demo">DEMONSTRAÇÃO · DADOS FICTÍCIOS</div>
+  <div class="tv-head">
+    <div class="brand"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M7 2C7 2 1 10 1 14a6 6 0 0 0 12 0C13 10 7 2 7 2Z" fill="#ED2393"/><path d="M17 8s-5 7-5 10.5a5 5 0 0 0 10 0C22 15 17 8 17 8Z" fill="#FF6B35"/><path d="M27 4s-6 8-6 12a6 6 0 0 0 12 0c0-4-6-12-6-12Z" fill="#FFDB3C"/></svg><div>OUTLETJET</div></div>
+    <span class="live"><i></i>AO VIVO</span><span class="tv-upd" id="tvUpd"></span>
+    <div class="tv-clock num" id="tvClock"></div>
+  </div>
+  <div id="stage"></div>
+  <div class="tv-ctrl" role="group" aria-label="Controles da transmissão"><button type="button" id="tvPrev" aria-label="Cena anterior">‹</button><button type="button" id="tvPause">Pausar</button><button type="button" id="tvNext" aria-label="Próxima cena">›</button><button type="button" id="tvFull">Tela cheia</button><button type="button" id="tvCfg">Ajustes</button><button type="button" id="tvExit">Sair</button></div>
+  <button type="button" class="btn hot tv-start" id="tvStartFs">Toque para tela cheia</button>
+  <div class="tv-foot"><span class="paused-tag">PAUSADO</span><span class="nextup" id="tvNextUp"></span><div class="prog"><i id="tvProg"></i></div></div>
+</div>
+
+<dialog id="cfg"><form class="dlg" method="dialog" id="cfgForm">
+  <h3>Ajustes da transmissão</h3>
+  <div class="row">
+    <label style="display:block">Segundos por cena<input type="number" id="cfgSec" min="5" max="120" step="1"></label>
+    <label style="display:block" id="cfgRefLabel">Atualizar dados a cada (min)<input type="number" id="cfgRef" min="1" max="120" step="1"></label>
+  </div>
+  <p class="hint" style="margin:14px 0 4px">Cenas da programação</p>
+  <div id="cfgSlides"></div>
+  <label><input type="checkbox" id="cfgAuto"> Abrir direto na transmissão quando o site carregar</label>
+  <p class="hint">Anúncios de virada entram sozinhos, sempre que a planilha mostrar uma ultrapassagem de verdade.</p>
+  <div class="act"><button class="btn" type="button" id="cfgPreview">Ver prévia do anúncio</button><button class="btn" value="cancel" type="submit">Cancelar</button><button class="btn hot" value="ok" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="setup"><form class="dlg" method="dialog" id="setupForm">
+  <h3>Conectar a planilha</h3>
+  <p class="hint" id="setupErr"></p>
+  <p style="margin:8px 0">Para o site ler os dados ao vivo, a planilha <b>Metas Comerciais 2027</b> precisa estar publicada na web:</p>
+  <ol style="margin:0 0 10px;padding-left:20px;line-height:1.7"><li>Abra a planilha no Google Sheets.</li><li><b>Arquivo › Compartilhar › Publicar na Web</b>.</li><li>Escolha <b>Documento inteiro</b> e clique em <b>Publicar</b>.</li><li>Copie o link gerado e cole abaixo.</li></ol>
+  <label style="display:block">Link de publicação<input type="text" id="setupUrl" placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-…/pubhtml"></label>
+  <div class="act"><button class="btn" value="cancel" type="submit">Fechar</button><button class="btn hot" id="setupSave" value="ok" type="submit">Conectar</button></div>
+</form></dialog>
+
+<script>window.OJ_DEMO = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+/* ======================= CONFIGURAÇÃO ======================= */
+const CONFIG = {
+  docId: "1qU0xWvNzUhc47XdS4eMOXNVC408fhPkGVV9O2KzDD2o",   // planilha Metas Comerciais 2027
+  pubKey: "",            // chave "2PACX-..." do link de "Publicar na Web" (opcional; pode ser colada no site)
+  gids: { metas: "1877288208", premissas: "902442724",
+          vendedores: { "Deisiane": "1743709628", "Gustavo-ES": "634605341", "Joubert": "1890108386", "Vladimir": "786426435" } },
+  cores: { "Deisiane": "#ED2393", "Gustavo-ES": "#FF6B35", "Joubert": "#E0A800", "Vladimir": "#1E88A8" },
+  coresExtras: ["#7B5CD6", "#2BB673", "#C0303A", "#105878"]
+};
+const MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const MESX = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PFX = window.OJ_DEMO ? "ojdemo_" : "oj_";
+const store = { get(k, d){ try{ const v = localStorage.getItem(PFX+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+                set(k, v){ try{ localStorage.setItem(PFX+k, JSON.stringify(v)); }catch(e){} } };
+const pct = v => (v*100).toLocaleString("pt-BR",{maximumFractionDigits:1}) + "%";
+const ord = n => n + "º"; const ordA = n => n + "ª";
+
+/* ======================= LEITURA DA PLANILHA ======================= */
+function parseCSV(t){ const rows=[]; let row=[], f="", q=false;
+  for (let i=0;i<t.length;i++){ const c=t[i];
+    if (q){ if (c=='"'){ if (t[i+1]=='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if (c=='"') q=true; else if (c==','){ row.push(f); f=""; }
+    else if (c=='\n'||c=='\r'){ if (c=='\r'&&t[i+1]=='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c; }
+  if (f!==""||row.length){ row.push(f); rows.push(row); } return rows; }
+function num(s){ s = String(s ?? "").replace(/[R$\s ]/g,"").trim();
+  if (!s || /^[-–—]$/.test(s)) return 0;
+  let p = false; if (s.endsWith("%")){ p = true; s = s.slice(0,-1); }
+  let neg = /^\(.*\)$/.test(s) || s.startsWith("-"); s = s.replace(/[()\-]/g,"");
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g,"");             // 1,614,000 (formato EUA)
+  else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g,"").replace(",","."); // 1.614.000,50 (formato BR)
+  else if (s.includes(",")) s = s.replace(/\./g,"").replace(",",".");           // 12,5
+  /* senão: inteiro ou decimal com ponto (27.8) */
+  let v = parseFloat(s); if (!isFinite(v)) return 0; if (neg) v = -v; return p ? v/100 : v; }
+const cell = (r,i) => String((r && r[i]) ?? "").trim();
+function urlFor(gid){
+  const key = store.get("pubKey", CONFIG.pubKey);
+  if (key) return `https://docs.google.com/spreadsheets/d/e/${key}/pub?gid=${gid}&single=true&output=csv`;
+  return `https://docs.google.com/spreadsheets/d/${CONFIG.docId}/pub?gid=${gid}&single=true&output=csv`; }
+async function getSheet(gid){
+  const r = await fetch(urlFor(gid) + "&t=" + Date.now(), {cache:"no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text(); if (/^\s*<!DOCTYPE|<html/i.test(t.slice(0,200))) throw new Error("A planilha não está publicada na web.");
+  return parseCSV(t); }
+
+function parseMetas(rows){
+  const out = { sellers: [], units: {} }; let cat = null, header = null;
+  for (const r of rows){ const a = cell(r,1), up = a.toUpperCase();
+    if (up.startsWith("META") || up.startsWith("OBJETIVO")){
+      cat = /ALUGUEL/.test(up) ? "Aluguel" : /CODIFICA/.test(up) ? "Codificação" : /ENVOLVEDOR/.test(up) ? "Envolvedoras" : /SERVI/.test(up) ? "Serviços" : /FATURAMENTO|VENDAS EM/.test(up) ? "Faturamento" : cat; }
+    if (a === "Mês" && !header){ header = []; for (let i=2;i<r.length;i++){ const n = cell(r,i); if (!n || /^total/i.test(n)) break; header.push(n); } out.sellers = header; }
+    if (/^total anual/i.test(a) && cat && cat !== "Faturamento" && header){ out.units[cat] = header.map((_,j)=>num(r[2+j])); }
+  }
+  return out; }
+function parseSeller(rows){
+  const s = { metaM: Array(12).fill(0), realM: Array(12).fill(0), bonusM: Array(12).fill(0), comM: Array(12).fill(""), clients: [] };
+  for (let i=0;i<rows.length;i++){ const a = cell(rows[i],1);
+    if (a === "Mês" && cell(rows[i+1],1) === "Janeiro" && cell(rows[i],2).startsWith("Meta")){
+      for (let m=0;m<12;m++){ const r = rows[i+1+m]; s.metaM[m]=num(r[2]); s.realM[m]=num(r[3]); s.bonusM[m]=num(r[9]); s.comM[m]=cell(r,10); } }
+    if (a === "Cliente" && /cidade/i.test(cell(rows[i],2))){
+      for (let j=i+1;j<rows.length;j++){ const r = rows[j], n = cell(r,1); if (/^total da carteira/i.test(n)) break; if (!n) continue;
+        const m = []; for (let k=0;k<12;k++) m.push(num(r[3+k])); s.clients.push({ name:n, city:cell(r,2), m, total:m.reduce((x,y)=>x+y,0) }); }
+      break; }
+  }
+  return s; }
+function parseRules(rows){ const R = {};
+  for (const r of rows){ const a = cell(r,1);
+    if (/^Faixa 1/i.test(a)) R.f1 = [num(r[2]), num(r[3])]; if (/^Faixa 2/i.test(a)) R.f2 = [num(r[2]), num(r[3])];
+    if (/^Faixa 3/i.test(a)) R.f3 = [num(r[2]), num(r[3])]; if (/^Meta trimestral/i.test(a)) R.tri = num(r[3]);
+    if (/^Mínimo/i.test(a)) R.min = num(r[2]); if (/^Meta anual total/i.test(a)) R.anual = cell(r,3); }
+  return R; }
+
+let DATA = null, SEL = store.get("sel", null), RIVAL = null, LOADED_AT = null;
+const DEMO = !!window.OJ_DEMO;
+
+/* ======================= DEMONSTRAÇÃO (dados fictícios) ======================= */
+/* Só é usado no arquivo de demonstração. Metas iguais às da planilha; vendas inventadas,
+   pensadas para gerar trocas de posição mês a mês. Nada disso vale como resultado real. */
+const DEMO_META = { "Deisiane":[133,133,133,150,150,150,130,130,130,125,125,125], "Gustavo-ES":[40,40,40,40,40,40,50,50,50,50,50,50],
+  "Joubert":[80,80,80,112,112,112,118,118,118,120,120,120], "Vladimir":[180,180,180,200,200,200,195,195,195,210,210,210] };
+const DEMO_F = { "Joubert":[1.30,.85,1.10,.90,1.05,.95,1.20,.80,1.00,1.10,.95,1.05], "Deisiane":[1.10,1.25,1.05,1.15,.90,1.10,.95,1.20,.90,1.00,1.15,.95],
+  "Vladimir":[.70,1.15,1.30,1.05,1.20,.85,1.00,1.10,1.25,.90,1.00,1.10], "Gustavo-ES":[.50,1.40,1.00,1.35,1.10,1.30,.80,1.15,1.05,1.20,1.10,1.25] };
+let DEMO_K = store.get("demoK", 0);
+function demoData(k){
+  const sellers = Object.keys(DEMO_META).map((n, si) => {
+    const metaM = DEMO_META[n].map(v => v * 1000), realM = metaM.map((v, m) => m < k ? Math.round(v * DEMO_F[n][m]) : 0);
+    const clients = Array.from({ length: 10 }, (_, c) => ({ name: `Cliente fictício ${String.fromCharCode(65 + c)}`, city: "Demonstração", m: Array(12).fill(0) }));
+    realM.forEach((v, m) => { let left = v; for (let c = 0; c < clients.length && left > 0; c++){ const w = (((m + 3) * (c + 5) * (si + 2)) % 7) / 10 + .15; const part = c === clients.length - 1 ? left : Math.round(left * Math.min(.6, w)); clients[c].m[m] += part; left -= part; } });
+    clients.forEach(c => c.total = c.m.reduce((a, b) => a + b, 0));
+    return { name: n, color: CONFIG.cores[n], metaM, realM, bonusM: Array(12).fill(0), comM: Array(12).fill(""), clients, units: {} }; });
+  return { sellers, rules: {}, missing: [] }; }
+function demoStep(){ DEMO_K = DEMO_K >= 12 ? 0 : DEMO_K + 1; if (DEMO_K === 0) store.set("snap2", null); store.set("demoK", DEMO_K); load(); }
+
+async function load(){
+  $("#status").textContent = "Atualizando…";
+  try{
+    if (DEMO){ DATA = compute(demoData(DEMO_K)); }
+    else {
+      const [metasRows, rulesRows] = await Promise.all([getSheet(CONFIG.gids.metas), getSheet(CONFIG.gids.premissas).catch(()=>[])]);
+      const metas = parseMetas(metasRows);
+      const names = metas.sellers.length ? metas.sellers : Object.keys(CONFIG.gids.vendedores);
+      const missing = names.filter(n => !CONFIG.gids.vendedores[n]);
+      const sellers = await Promise.all(names.filter(n => CONFIG.gids.vendedores[n]).map(async (n, i) => {
+        const s = parseSeller(await getSheet(CONFIG.gids.vendedores[n]));
+        s.name = n; s.color = CONFIG.cores[n] || CONFIG.coresExtras[i % CONFIG.coresExtras.length]; return s; }));
+      DATA = compute({ sellers, rules: parseRules(rulesRows), missing }); }
+    LOADED_AT = new Date();
+    $("#status").textContent = DEMO ? `Demonstração · mês simulado: ${DEMO_K ? MESX[DEMO_K - 1] : "antes da 1ª venda"}` : "Atualizado às " + LOADED_AT.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    if (DEMO) $("#demoMonth").textContent = DEMO_K ? MESX[DEMO_K - 1] : "largada";
+    render(); detectChanges();
+  }catch(e){
+    console.error(e);
+    $("#status").textContent = "Sem conexão com a planilha";
+    if (!DATA){ $("#setupErr").textContent = "Não consegui ler a planilha (" + e.message + ")."; try{ $("#setup").showModal(); }catch(_){} }
+  } }
+
+/* ======================= CÁLCULOS (tudo em % da meta) ======================= */
+function compute(d){
+  const S = d.sellers;
+  let ref = -1; for (let m=0;m<12;m++) if (S.some(s => s.realM[m] > 0)) ref = m;
+  for (const s of S){
+    const sum = a => a.reduce((x,y)=>x+y,0);
+    s.total = sum(s.realM); s.metaAno = sum(s.metaM);
+    s.metaYTD = ref < 0 ? 0 : sum(s.metaM.slice(0,ref+1));
+    s.pctYTD = s.metaYTD ? s.total/s.metaYTD : 0;                       // % da meta acumulada até o mês  (critério do ranking)
+    s.pctAno = s.metaAno ? s.total/s.metaAno : 0;                       // % da meta do ano inteiro
+    s.pctM = s.realM.map((v,m) => s.metaM[m] ? v/s.metaM[m] : 0);         // % da meta de cada mês
+    s.cumAno = []; let c = 0; for (let m=0;m<12;m++){ c += s.realM[m]; s.cumAno.push(s.metaAno ? c/s.metaAno : 0); }
+    s.ativos = s.clients.filter(c => c.total > 0).length;
+    s.cliPct = s.clients.length ? s.ativos / s.clients.length : 0;
+    s.best = s.pctM.reduce((b,v,i)=> s.realM[i] > 0 && v > b.v ? {v, i} : b, {v:0, i:-1});
+    s.topCli = [...s.clients].filter(c => c.total > 0).sort((a,b)=>b.total-a.total);
+  }
+  const T = { total: S.reduce((a,s)=>a+s.total,0), metaAno: S.reduce((a,s)=>a+s.metaAno,0), metaYTD: S.reduce((a,s)=>a+s.metaYTD,0) };
+  T.pctYTD = T.metaYTD ? T.total/T.metaYTD : 0; T.pctAno = T.metaAno ? T.total/T.metaAno : 0;
+  T.cli = S.reduce((a,s)=>a+s.clients.length,0); T.ativos = S.reduce((a,s)=>a+s.ativos,0);
+  d.ref = ref; d.team = T; return d; }
+function standings(upTo){
+  const S = DATA.sellers.map(s => {
+    let v = s.pctYTD; if (upTo !== undefined){ const t = s.realM.slice(0, upTo+1).reduce((a,b)=>a+b,0), my = s.metaM.slice(0, upTo+1).reduce((a,b)=>a+b,0); v = my ? t/my : 0; }
+    return { s, v }; }).sort((a,b) => b.v - a.v || a.s.name.localeCompare(b.s.name));
+  let last = null, rank = 0; S.forEach((x,i) => { if (last === null || x.v < last - 1e-9){ rank = i+1; last = x.v; } x.rank = rank; });
+  return S; }
+function movement(name){
+  if (DATA.ref < 1) return 0;
+  return standings(DATA.ref-1).find(x => x.s.name === name).rank - standings(DATA.ref).find(x => x.s.name === name).rank; }
+const pp = v => (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " p.p.";
+const ppLong = v => { const n = (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}); return n + (n === "1,0" ? " ponto percentual" : " pontos percentuais"); };
+const pctA = v => (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+const above = (st, x) => st.slice(0, st.indexOf(x)).reverse().find(y => y.v > x.v);
+
+/* ======================= PAINEL ======================= */
+const initials = n => n.split(/[\s-]+/).map(p=>p[0]).join("").slice(0,2).toUpperCase();
+function avatar(s, cls="av"){ return `<div class="${cls}" style="background:${s.color};--c:${s.color}">${esc(initials(s.name))}</div>`; }
+const MEDAL = {1:"#E8B923",2:"#AEB6BF",3:"#C27C3A"};
+function medal(n){ return `<svg class="medal" viewBox="0 0 64 64" aria-label="${n}º lugar"><path d="M20 2h10l6 20H26z" fill="#ED2393"/><path d="M44 2H34l-6 20h10z" fill="#FF6B35"/><circle cx="32" cy="40" r="20" fill="${MEDAL[n]}"/><circle cx="32" cy="40" r="15" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="32" y="47" text-anchor="middle" font-family="Sora" font-weight="800" font-size="20" fill="#18140F">${n}</text></svg>`; }
+function podiumHTML(){
+  const st = standings(), none = DATA.ref < 0, order = [st[1], st[0], st[2]], cls = ["p2","p1","p3"], place = [2,1,3];
+  return order.map((x,i) => x ? `<div class="step ${cls[i]}">${none ? "" : medal(place[i])}${avatar(x.s)}<div class="who">${esc(x.s.name)}</div><div class="val">${none ? "0%" : pctA(x.v)}</div><div class="block">${none ? "?" : place[i]}</div></div>` : "<div></div>").join("")
+    + (none ? `<div class="empty-note">Nenhuma venda lançada ainda: o pódio está em aberto. A primeira venda já define o líder.</div>` : ""); }
+function render(){
+  const D = DATA, T = D.team, st = standings(), none = D.ref < 0;
+  $("#heroLead").textContent = none ? "A temporada 2027 ainda não começou: nenhuma venda foi lançada. Assim que entrarem as primeiras vendas, o placar se movimenta sozinho."
+    : `Ranking pelo % da meta atingido até ${MESX[D.ref]}. Quem está na frente e quantos pontos faltam para subir.`;
+  $("#kpis").innerHTML = [["Meta da equipe até " + (none ? "agora" : MES[D.ref]), none ? "–" : pctA(T.pctYTD)], ["Meta do ano já atingida", pctA(T.pctAno)],
+    ["Vendedores acima de 100%", none ? "–" : Math.round(D.sellers.filter(s => s.pctYTD >= 1).length / D.sellers.length * 100) + "%"], ["Clientes que já compraram", T.cli ? pctA(T.ativos / T.cli) : "–"]]
+    .map(([a,b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
+  $("#podium").innerHTML = podiumHTML();
+  $("#rankBody").innerHTML = st.map(x => { const s = x.s, mv = movement(s.name), ab = above(st, x);
+    return `<tr><td><div class="pos">${x.rank <= 3 && !none ? medal(x.rank).replace('class="medal"','class="medal" style="width:30px;height:30px"') : ""}${ord(x.rank)}</div></td>
+      <td><span class="mv ${mv>0?"up":mv<0?"dn":"eq"}">${mv>0?"▲ "+mv:mv<0?"▼ "+(-mv):"="}</span></td>
+      <td><div class="seller"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</div></td>
+      <td><div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><div class="bar"><i style="width:${Math.min(1,s.pctYTD)*100}%;background:${s.color}"></i></div><span class="num">${none ? "–" : pctA(s.pctYTD)}</span></div></td>
+      <td class="num">${pctA(s.pctAno)}</td><td class="num">${ab ? pp(ab.v - x.v) : (none ? "–" : "Líder")}</td><td class="num">${s.clients.length ? pctA(s.cliPct) : "–"}</td></tr>`; }).join("");
+  if (!SEL || !D.sellers.some(s => s.name === SEL)) SEL = D.sellers[0]?.name;
+  $("#chips").innerHTML = D.sellers.map(s => `<button type="button" class="chip" data-n="${esc(s.name)}" style="--c:${s.color}" aria-pressed="${s.name===SEL}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join("");
+  renderDuel(); renderCharts(); renderClients(); renderNotes();
+  if (document.body.classList.contains("tv")) updTV(); }
+function duelMsg(name){
+  const st = standings(), me = st.find(x => x.s.name === name), ab = above(st, me), s = me.s;
+  if (DATA.ref < 0) return `${esc(s.name)}, a corrida de 2027 ainda não começou. <em>A primeira venda lançada já coloca você na liderança!</em>`;
+  if (!ab) return `${esc(s.name)}, você está em <em>1º lugar</em> com <em>${pctA(me.v)}</em> da meta!` + (st[1] && st[1].v < me.v ? ` ${esc(st[1].s.name)} está ${ppLong(me.v - st[1].v)} atrás.` : "");
+  return `${esc(s.name)}, você está na <em>${ordA(me.rank)} posição</em>. Faltam <em>${ppLong(ab.v - me.v)}</em> para ultrapassar ${esc(ab.s.name)} e conquistar a ${ordA(ab.rank)} posição!`; }
+function renderDuel(){
+  const st = standings(), me = st.find(x => x.s.name === SEL), s = me.s, ab = above(st, me), none = DATA.ref < 0;
+  const top3 = st.filter(x => x.rank <= 3 && x.v > me.v).pop();
+  $("#duelMsg").innerHTML = duelMsg(SEL);
+  $("#duelFacts").innerHTML = [["Posição atual", none ? "–" : ord(me.rank) + " de " + st.length], ["Meta até o mês", none ? "–" : pctA(s.pctYTD)],
+    ["Logo acima", ab ? ab.s.name : (none ? "–" : "Ninguém — líder")], ["Para entrar no top 3", none || me.rank <= 3 ? "Já está" : pp(top3.v - me.v)],
+    ["Para chegar ao 1º", ab ? pp(st[0].v - me.v) : "Já é o líder"], ["Meta do ano atingida", pctA(s.pctAno)]]
+    .map(([a,b]) => `<div class="fact"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+  $("#lanes").innerHTML = lanesHTML();
+  const others = DATA.sellers.filter(x => x.name !== SEL);
+  if (!RIVAL || RIVAL === SEL || !others.some(o => o.name === RIVAL)) RIVAL = ab ? ab.s.name : others[0]?.name;
+  $("#rival").innerHTML = others.map(o => `<option ${o.name===RIVAL?"selected":""}>${esc(o.name)}</option>`).join("");
+  drawH2H(); }
+function lanesHTML(){
+  return standings().map(x => { const s = x.s, p = Math.min(1, s.pctAno);
+    return `<div class="lane"><span>${esc(s.name)}</span><div class="road"><div class="fill" style="width:${p*100}%;background:${s.color}"></div><div class="run" style="left:${Math.max(2,p*100)}%;background:${s.color}"></div><div class="goal"></div></div><span class="v">${pctA(s.pctAno)}</span></div>`; }).join(""); }
+
+/* ---------- gráficos (todos em %) ---------- */
+const CH = {};
+const hasChart = () => typeof Chart !== "undefined";
+function chart(id, cfg){ const el = document.getElementById(id); if (!el || !hasChart()) return; if (CH[id]) CH[id].destroy(); CH[id] = new Chart(el, cfg); }
+function baseOpts(dark){
+  const ink = dark ? "#F8F6F3" : "#18140F", grid = dark ? "rgba(255,255,255,.08)" : "rgba(24,20,15,.07)", sz = dark ? Math.round(Math.max(15, innerWidth/85)) : 12;
+  return { responsive:true, maintainAspectRatio:false, animation:{duration:900},
+    plugins:{ legend:{ labels:{ color:ink, font:{family:"Plus Jakarta Sans", size:sz, weight:"600"}, usePointStyle:true } },
+      tooltip:{ callbacks:{ label: c => ` ${c.dataset.label ? c.dataset.label + ": " : ""}${pctA(c.parsed.y ?? c.parsed)}` } } },
+    scales:{ x:{ ticks:{ color:ink, font:{size:sz} }, grid:{ color:grid } }, y:{ ticks:{ color:ink, font:{size:sz}, callback:v => Math.round(v*100) + "%" }, grid:{ color:grid }, beginAtZero:true } } }; }
+function nodata(id, show, text="Sem vendas lançadas ainda"){
+  const c = document.getElementById(id); if (!c) return; const f = c.parentElement; let n = f.querySelector(".nodata");
+  if (show && !n){ n = document.createElement("div"); n.className = "nodata"; f.appendChild(n); } if (n){ n.textContent = text; n.style.display = show ? "grid" : "none"; } }
+function cfgEvol(dark){ const lim = DATA.ref < 0 ? 0 : DATA.ref;
+  return { type:"line", data:{ labels: MES, datasets: DATA.sellers.map(s => ({ label:s.name, data: s.cumAno.map((v,i)=> i <= lim ? v : null), borderColor:s.color, backgroundColor:s.color, tension:.3, borderWidth: dark?5:3, pointRadius: dark?6:3 })) }, options: baseOpts(dark) }; }
+function cfgTotal(dark){ const st = standings(), o = baseOpts(dark);
+  return { type:"bar", data:{ labels: st.map(x=>x.s.name), datasets:[{ label:"% da meta até o mês", data: st.map(x=>x.v), backgroundColor: st.map(x=>x.s.color), borderRadius:8 }] }, options:o }; }
+function cfgMetas(dark){ const S = DATA.sellers, o = baseOpts(dark); o.indexAxis = "y"; o.scales.x.stacked = o.scales.y.stacked = true;
+  o.scales.x.ticks.callback = v => Math.round(v*100) + "%"; o.scales.y.ticks.callback = function(v){ return this.getLabelForValue(v); }; o.scales.x.max = Math.max(1, ...S.map(s=>s.pctAno));
+  o.plugins.tooltip.callbacks.label = c => ` ${c.dataset.label}: ${pctA(c.parsed.x)}`;
+  return { type:"bar", data:{ labels:S.map(s=>s.name), datasets:[
+    { label:"Atingido", data:S.map(s=>Math.min(1, s.pctAno)), backgroundColor:S.map(s=>s.color), borderRadius:6 },
+    { label:"Pendente", data:S.map(s=>Math.max(0, 1 - s.pctAno)), backgroundColor: dark ? "rgba(255,255,255,.14)" : "#E7E2D8", borderRadius:6 },
+    { label:"Acima da meta", data:S.map(s=>Math.max(0, s.pctAno - 1)), backgroundColor:"#1FA463", borderRadius:6 } ] }, options:o }; }
+function cfgPart(dark){ const S = DATA.sellers, none = DATA.team.total === 0, tot = S.reduce((a,s)=>a+(none ? s.metaAno : s.total),0) || 1;
+  return { type:"doughnut", data:{ labels:S.map(s=>s.name), datasets:[{ data:S.map(s=> (none ? s.metaAno : s.total) / tot), backgroundColor:S.map(s=>s.color), borderColor: dark?"#0B0A0A":"#fff", borderWidth:3 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:"58%", plugins:{ legend:{ position:"right", labels:{ color: dark?"#F8F6F3":"#18140F", font:{size: dark?Math.round(Math.max(15,innerWidth/85)):12, weight:"600"}, usePointStyle:true,
+      generateLabels: ch => ch.data.labels.map((l,i) => ({ text: `${l}  ${pctA(ch.data.datasets[0].data[i])}`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: "transparent", fontColor: dark?"#F8F6F3":"#18140F", pointStyle:"circle", index:i })) } },
+      tooltip:{ callbacks:{ label: c => ` ${c.label}: ${pctA(c.parsed)}` } } } } }; }
+function cfgGap(dark){ const st = standings(), lead = st[0], o = baseOpts(dark); o.scales.y.ticks.callback = v => (v*100).toFixed(0) + " p.p."; o.plugins.tooltip.callbacks.label = c => " " + pp(c.parsed.y) + " atrás";
+  return { type:"bar", data:{ labels: st.map(x=>x.s.name), datasets:[{ label:"Atrás do líder", data: st.map(x=> lead.v - x.v), backgroundColor: st.map(x=>x.s.color), borderRadius:8 }] }, options:o }; }
+function cfgMes(dark){ return { type:"bar", data:{ labels:MES, datasets: DATA.sellers.map(s => ({ label:s.name, data:s.pctM, backgroundColor:s.color, borderRadius:4 })) }, options: baseOpts(dark) }; }
+function renderCharts(){
+  if (!hasChart()) return; const none = DATA.team.total === 0;
+  chart("cEvol", cfgEvol(false)); nodata("cEvol", none); chart("cTotal", cfgTotal(false)); nodata("cTotal", none); chart("cMetas", cfgMetas(false));
+  chart("cPart", cfgPart(false)); chart("cGap", cfgGap(false)); nodata("cGap", none); chart("cMes", cfgMes(false)); nodata("cMes", none);
+  $("#partNote").textContent = none ? "Ainda sem vendas: mostrando quanto da meta do ano cabe a cada vendedor." : "Fatia de cada vendedor nas vendas da equipe."; }
+function drawH2H(){
+  if (!hasChart()) return; const a = DATA.sellers.find(s=>s.name===SEL), b = DATA.sellers.find(s=>s.name===RIVAL); if (!a || !b) return;
+  chart("cH2H", { type:"bar", data:{ labels:MES, datasets:[{label:a.name, data:a.pctM, backgroundColor:a.color, borderRadius:6},{label:b.name, data:b.pctM, backgroundColor:b.color, borderRadius:6}] }, options: baseOpts(false) });
+  nodata("cH2H", DATA.team.total === 0); }
+function renderClients(){
+  const s = DATA.sellers.find(x => x.name === SEL); $("#cliName").textContent = s.name;
+  const top = s.topCli.slice(0, 10);
+  $("#cliBody").innerHTML = top.length ? top.map(c => `<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${esc(c.city)}</td><td class="num">${pctA(c.total / s.total)}</td></tr>`).join("")
+    : `<tr><td colspan="3" style="text-align:center;color:var(--faint);padding:28px">Nenhuma venda lançada para os clientes de ${esc(s.name)} ainda${s.clients.length ? "" : " — e a carteira está vazia na planilha"}.</td></tr>`;
+  $("#cliStats").innerHTML = [["Clientes que já compraram", s.clients.length ? pctA(s.cliPct) : "–"], ["Clientes ainda sem compra", s.clients.length ? pctA(1 - s.cliPct) : "–"],
+    ["Peso do maior cliente nas vendas", top[0] ? pctA(top[0].total / s.total) : "–"], ["Melhor mês", s.best.i >= 0 ? MESX[s.best.i] + " · " + pctA(s.best.v) + " da meta" : "–"],
+    ["Meta até o mês", DATA.ref < 0 ? "–" : pctA(s.pctYTD)], ["Meta do ano atingida", pctA(s.pctAno)]]
+    .map(([a,b]) => `<div class="stat"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join(""); }
+function renderNotes(){
+  const notes = [
+    DEMO ? "<b>Versão de demonstração:</b> as vendas são fictícias, inventadas para mostrar o site funcionando. As metas são as da planilha. Um mês novo é simulado a cada " + cfg().demoStep + " segundos." :
+      "Fonte: planilha <b>Metas Comerciais 2027 – OutletJet VJR</b>, abas Metas 2027, Premissas e uma aba por vendedor. O site relê a planilha sozinho a cada " + cfg().refresh + " minutos.",
+    "O site mostra <b>só percentuais</b>. O ranking é pelo % da meta atingido até o último mês com vendas, o que deixa a disputa justa entre vendedores com metas de tamanhos diferentes.",
+    "<b>p.p.</b> = pontos percentuais. \"Falta p/ subir\" é a diferença de % da meta para o colocado logo acima.",
+    "As vendas entram <b>por mês</b> (carteira de clientes de cada vendedor), então as viradas no ranking são medidas mês a mês."];
+  if (DATA.missing?.length) notes.push("Vendedores sem aba configurada no site: " + DATA.missing.map(esc).join(", ") + ".");
+  if (DATA.ref < 0) notes.unshift("<b>Ainda não há vendas lançadas.</b> Tudo que depende de venda aparece zerado até o primeiro lançamento.");
+  $("#dataNotes").innerHTML = notes.map(n => `<li>${n}</li>`).join(""); }
+
+/* ======================= DETECÇÃO DE VIRADAS ======================= */
+/* Compara o ranking (% da meta) com o da leitura anterior da planilha. Só anuncia mudanças reais; cada anúncio toca uma vez. */
+let QUEUE = store.get("queue", []).filter(e => Date.now() - e.t < 12 * 36e5);
+let PLAYED = store.get("played", []);
+let RECENT = store.get("recent", []).filter(e => Date.now() - e.t < 24 * 36e5);
+function saveEv(){ store.set("queue", QUEUE); store.set("played", PLAYED.slice(-80)); store.set("recent", RECENT.slice(0, 20)); }
+function detectChanges(){
+  const now = standings().map(x => ({ n:x.s.name, r:x.rank, v:x.v, p:x.s.pctAno, s:x.s.total }));
+  const prev = store.get("snap2", null); store.set("snap2", now);
+  if (!prev || !prev.length) return;
+  const P = Object.fromEntries(prev.map(x => [x.n, x])), sig = now.map(x => x.n + ":" + x.v.toFixed(4)).join("|"), ev = [], t = Date.now();
+  if (prev.every(p => !p.s) && now.some(x => x.s > 0) && now.filter(x => x.r === 1).length === 1)
+    ev.push({ type:"abertura", who: now[0].n, rank: 1, key: "ab|" + sig, t });
+  else for (const x of now){ const o = P[x.n]; if (!o || x.s <= 0) continue;
+    const passed = now.filter(y => y.n !== x.n && P[y.n] && P[y.n].r < o.r && y.r > x.r);
+    if (!passed.length) continue;
+    const main = passed.reduce((a, b) => P[a.n].r <= P[b.n].r ? a : b);
+    ev.push({ type: x.r === 1 ? "lideranca" : "virada", who: x.n, over: main.n, others: passed.filter(p => p !== main).map(p => p.n), rank: x.r, wPrev: o.r, oPrev: P[main.n].r, oNow: main.r, key: `ov|${x.n}|${passed.map(p=>p.n).sort()}|${x.r}|${sig}`, t }); }
+  for (const x of now){ const o = P[x.n]; if (o && x.p >= 1 && (o.p || 0) < 1) ev.push({ type:"meta", who:x.n, rank:x.r, key:`meta|${x.n}|${DEMO ? "demo" + DEMO_K : new Date().getFullYear()}`, t }); }
+  ev.sort((a, b) => (b.type === "lideranca") - (a.type === "lideranca"));
+  const fresh = ev.filter(e => !PLAYED.includes(e.key) && !QUEUE.some(q => q.key === e.key));
+  if (!fresh.length) return;
+  QUEUE = [...QUEUE.filter(q => Date.now() - q.t < 3 * 60e3), ...fresh].slice(-4);      // anúncios atrasados não se acumulam
+  RECENT = [...fresh, ...RECENT]; saveEv();
+  fresh.forEach(e => toast({ title: annTitle(e), text: annLine(e) })); }
+const annTitle = e => ({ lideranca:"Temos uma nova liderança!", virada:"Temos uma virada no ranking!", abertura:"O placar foi aberto!", meta:"Meta batida!" })[e.type];
+const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e assumiu a liderança.` : e.type === "meta" ? `${e.who} alcançou 100% da meta do ano.` : `${e.who} ultrapassou ${e.over}${e.others?.length ? " e " + e.others.join(" e ") : ""} e assume a ${ordA(e.rank)} colocação.`;
+function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
+
+/* ======================= TRANSMISSÃO ======================= */
+const SCENES = [["lider","Líder do ranking"],["podio","Pódio da equipe"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["evolucao","Evolução mês a mês"],["meta","A corrida pela meta"],["destaque","Destaque individual"]];
+function cfg(){ return Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, store.get("tvcfg2", {})); }
+const TVS = { list:[], i:0, cycle:0, start:0, paused:false, pausedAt:0, raf:0, cur:null, resume:-1, chart:null, stage:-1 };
+const spell = (t, d=.35) => [...String(t)].map((c, i) => c === " " ? " " : `<span class="ch" style="--i:${i};--d:${d}s">${esc(c)}</span>`).join("");
+const gsize = (t, max=7.2) => Math.min(max, 112 / Math.max(1, [...t].length)).toFixed(2) + "em";
+const sName = n => DATA.sellers.find(s => s.name === n);
+const cnt = (v, f="pct", d=0, ms=1800) => `<span data-to="${v}" data-f="${f}" data-d="${d}" data-ms="${ms}">${f==="pp"?pp(0):f==="int"?"0":pctA(0)}</span>`;
+function countUps(root){ root.querySelectorAll("[data-to]").forEach(el => { if (el.dataset.done) return; el.dataset.done = 1;
+  const to = +el.dataset.to, f = el.dataset.f, d = +el.dataset.d * 1000, ms = +el.dataset.ms, st = performance.now() + d;
+  const fmt = v => f === "pp" ? pp(v) : f === "ppl" ? ppLong(v) : f === "int" ? String(Math.round(v)) : pctA(v);
+  const step = t => { const k = Math.min(1, Math.max(0, (t - st) / ms)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step); }); }
+const trophy = `<svg class="trophy" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFE47A"/><stop offset="1" stop-color="#E8A500"/></linearGradient></defs><path d="M30 18h60v22c0 20-13 34-30 34S30 60 30 40Z" fill="url(#tg)"/><path d="M30 26H14c0 16 8 26 20 28M90 26h16c0 16-8 26-20 28" fill="none" stroke="#F2B705" stroke-width="6"/><rect x="52" y="72" width="16" height="16" fill="#E8A500"/><rect x="36" y="88" width="48" height="12" rx="3" fill="#C98E00"/><rect x="30" y="100" width="60" height="10" rx="3" fill="#FFDB3C"/><path d="M46 28l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="rgba(255,255,255,.6)"/></svg>`;
+function duels(){
+  const st = standings(), out = [];
+  for (let i = 1; i < st.length; i++){ const me = st[i], ab = above(st, me); if (!ab || ab.v <= 0) continue; out.push({ me, ab, gap: ab.v - me.v }); }
+  return out.sort((a, b) => a.gap - b.gap); }
+function growth(){ const r = DATA.ref; if (r < 1) return null;
+  const g = DATA.sellers.map(s => ({ s, g: s.pctM[r] - s.pctM[r-1] })).sort((a, b) => b.g - a.g); return g[0] && g[0].g > 0 ? g[0] : null; }
+
+const SC = {
+  lider(){ const st = standings(), none = DATA.ref < 0, tops = st.filter(x => x.rank === 1);
+    if (none) return `<div class="center" style="display:grid;place-items:center;gap:2vh"><div class="rays"></div><span class="kicker rv">Temporada 2027</span><div class="hl rv" style="--d:.2s;font-size:4.6em">Quem vai abrir<br>o placar?</div>
+      <div class="rv" style="--d:.6s;display:flex;gap:1.2vw">${DATA.sellers.map(s => `<span class="pill" style="font-size:1.2em"><span class="dot" style="background:${s.color};width:.8em;height:.8em"></span>${esc(s.name)}</span>`).join("")}</div>
+      <p class="rv muted" style="--d:1s;font-size:1.3em">Todos com 0% da meta. A primeira venda lançada assume a liderança.</p></div>`;
+    if (tops.length > 1) return `<div class="center" style="display:grid;place-items:center;gap:2vh"><div class="rays"></div>${trophy}<span class="kicker">Empate no topo</span><div class="hl" style="font-size:4.4em">${tops.map(x=>esc(x.s.name)).join(" × ")}</div><div class="big-num gt">${cnt(tops[0].v)}</div></div>`;
+    const L = st[0], second = st[1], isNew = RECENT.some(e => (e.type === "lideranca" || e.type === "abertura") && e.who === L.s.name && Date.now() - e.t < 6 * 36e5);
+    return `<div class="center" style="display:grid;place-items:center;gap:1.4vh"><div class="rays"></div>${trophy}
+      <span class="kicker rv" style="--d:.2s">${isNew ? "Temos um novo líder!" : "Líder do ranking"}</span>
+      <div class="giant gt" style="font-size:${gsize(L.s.name.split("").join(" "))}">${spell(L.s.name.toUpperCase().split("").join(" "), .5)}</div>
+      <div class="hl rv" style="--d:1.2s;font-size:2.4em">1º lugar do ranking!</div>
+      <div class="big-num rv" style="--d:1.4s">${cnt(L.v, "pct", 1.4)} <span class="muted" style="font-size:.4em">da meta até ${MES[DATA.ref]}</span></div>
+      <div class="rv" style="--d:2s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center"><span class="pill">${pctA(L.s.pctAno)} da meta do ano</span>${second && second.v < L.v ? `<span class="pill">${pp(L.v - second.v)} à frente de ${esc(second.s.name)}</span>` : ""}</div></div>`; },
+  podio(){ const st = standings(), none = DATA.ref < 0, order = [[st[1],"p2",2,.6],[st[0],"p1",1,.2],[st[2],"p3",3,1]];
+    return `<span class="kicker">O pódio da equipe</span><div class="hl" style="font-size:2.6em">${none ? "Pódio em aberto" : "Os três melhores até " + MESX[DATA.ref]}</div>
+      <div class="pod">${order.map(([x, c, n, d]) => x ? `<div class="pstep ${c}">${none ? "" : medal(n).replace('class="medal"', `class="pmedal" style="--d:${d+.9}s"`)}
+        <div class="pav rv" style="--d:${d+.7}s;background:${x.s.color};--c:${x.s.color}">${esc(initials(x.s.name))}</div><div class="nm rv" style="--d:${d+.8}s">${esc(x.s.name)}</div>
+        <div class="vl rv" style="--d:${d+.9}s">${none ? '<span class="muted">0%</span>' : cnt(x.v, "pct", d + .9)}</div><div class="pblock" style="--d:${d}s">${none ? "?" : n}</div></div>` : "<div></div>").join("")}</div>`; },
+  disputa(){ const D = duels(); if (!D.length) return null; const d = D[TVS.cycle % Math.min(3, D.length)], a = d.me.s, b = d.ab.s, max = Math.max(d.ab.v, 1);
+    return `<div class="center" style="display:grid;gap:1vh"><span class="kicker" style="justify-self:center">${d.gap < .05 ? "A disputa está acirrada!" : "De olho na próxima posição"}</span>
+      <div class="vs"><div class="side rv" style="--d:.2s"><div class="nm" style="color:${a.color}">${esc(a.name)}</div><span class="muted">${ordA(d.me.rank)} posição</span></div><div class="vsb">VS</div><div class="side rv" style="--d:.35s"><div class="nm" style="color:${b.color}">${esc(b.name)}</div><span class="muted">${ordA(d.ab.rank)} posição</span></div></div>
+      <div class="race">${[[a, d.me.v], [b, d.ab.v]].map(([s, v]) => `<div class="rl"><span>${esc(s.name)}</span><div class="trk"><i data-w="${v / max * 100}" style="background:${s.color}"></i></div><b>${cnt(v, "pct", .6)}</b></div>`).join("")}</div>
+      <div class="callout rv" style="--d:1.6s"><em>${esc(a.name)}</em> está a <em>${cnt(d.gap, "ppl", 1.8)}</em> de ultrapassar ${esc(b.name)}!</div></div>`; },
+  ranking(){ const st = standings(), none = DATA.ref < 0, top = Math.max(st[0]?.v || 0, 1);
+    return `<span class="kicker">${none ? "Largada 2027" : "Classificação geral · % da meta até " + MES[DATA.ref]}</span><div class="hl" style="font-size:2.6em">${none ? "Todos largam do zero" : "Ranking de vendas"}</div>
+      <div class="rk">${st.map((x, i) => { const s = x.s, mv = movement(s.name), ab = above(st, x);
+        return `<div class="rrow ${x.rank === 1 && !none ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.4em 3.6em minmax(0,1.1fr) minmax(0,1.6fr) 8em 10em"><span class="p">${none ? "–" : ord(x.rank)}</span><span class="chipm ${mv>0?"up":mv<0?"dn":"eq"}">${mv>0?"▲ "+mv:mv<0?"▼ "+(-mv):"="}</span>
+          <span class="av" style="background:${s.color}">${esc(initials(s.name))}</span><span class="nm">${esc(s.name)}</span><div class="rbar"><i data-w="${none ? 0 : x.v / top * 100}" style="background:${s.color}"></i></div>
+          <b style="font-size:1.25em">${none ? "0%" : cnt(x.v, "pct", .4 + i * .18)}</b><b class="muted" style="font-size:.85em">${ab ? "−" + pp(ab.v - x.v) : (none ? "" : "líder")}</b></div>`; }).join("")}</div>`; },
+  crescimento(){ const g = growth(); if (!g) return null; const s = g.s, r = DATA.ref, mx = Math.max(...s.pctM, .01), mv = movement(s.name);
+    return `<div class="split"><div><span class="kicker">Quem mais cresceu?</span><div class="giant" style="color:${s.color};font-size:${gsize(s.name, 6)}">${spell(s.name.toUpperCase())}</div>
+      <div class="big-num rv" style="--d:1s;margin-top:2vh">+${cnt(g.g, "pp", 1)}</div><p class="rv muted" style="--d:1.2s;font-size:1.4em;margin:.6em 0">de meta atingida em ${MESX[r]} (${pctA(s.pctM[r])}) comparado a ${MESX[r-1]} (${pctA(s.pctM[r-1])})</p>
+      ${mv > 0 ? `<span class="pill rv" style="--d:1.5s">▲ subiu ${mv} ${mv > 1 ? "posições" : "posição"} no ranking</span>` : ""}</div>
+      <div><p class="muted" style="font-weight:700">% da meta de cada mês · ${esc(s.name)}</p><div class="mbars">${s.pctM.map((v, i) => `<div class="${i === r ? "hot" : ""}"><span style="color:#F8F6F3">${i <= r && s.realM[i] ? Math.round(v*100) + "%" : ""}</span><i data-h="${v / mx * 100}" style="${i === r ? "" : `background:${s.color}66`}"></i>${MES[i]}</div>`).join("")}</div></div></div>`; },
+  numeros(){ const T = DATA.team, none = T.total === 0;
+    return `<div class="split"><div><span class="kicker">Números da equipe</span><div class="hl" style="font-size:3em">${none ? "Pronto para a largada" : "Resultado até " + MESX[DATA.ref]}</div>
+      <div class="kpis3" style="grid-template-columns:1fr">${[["Meta da equipe até o mês", none ? "0%" : cnt(T.pctYTD, "pct", .4)], ["Meta do ano já atingida", cnt(T.pctAno, "pct", .6)], ["Clientes que já compraram", T.cli ? cnt(T.ativos / T.cli, "pct", .8) : "–"]]
+        .map(([a, b], i) => `<div class="kb rv" style="--d:${.3 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>
+      <div><p style="font:700 1.3em Sora;text-transform:uppercase;margin:0 0 1vh">${none ? "Quanto da meta do ano cabe a cada um" : "Participação nas vendas da equipe"}</p><div class="chartbox"><canvas data-chart="part"></canvas></div></div></div>`; },
+  evolucao(){ if (DATA.ref < 0) return null;
+    return `<span class="kicker">Evolução mês a mês</span><div class="hl" style="font-size:2.6em">% da meta do ano conquistado, mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="evol"></canvas></div>`; },
+  meta(){ const st = standings(), none = DATA.ref < 0;
+    return `<span class="kicker">A corrida pela meta</span><div class="hl" style="font-size:2.6em">Quanto cada um já percorreu da meta do ano</div>
+      <div class="race" style="margin-top:4vh;gap:3.4vh">${st.map(x => { const s = x.s, p = Math.min(1, s.pctAno);
+        return `<div class="rl" style="grid-template-columns:9em minmax(0,1fr) 12em"><span style="color:${s.color};font-family:Sora;text-transform:uppercase">${esc(s.name)}</span>
+          <div class="trk" style="overflow:visible"><i data-w="${p * 100}" style="background:${s.color}"></i><span class="runner" data-l="${Math.max(1, p * 100)}" style="background:${s.color};--c:${s.color}"></span><span class="goal"></span></div>
+          <b>${s.pctAno >= 1 ? "META BATIDA!" : cnt(s.pctAno, "pct", .5) + ` <span class="muted" style="font-size:.7em">· faltam ${pctA(1 - s.pctAno)}</span>`}</b></div>`; }).join("")}</div>
+      <p class="rv muted" style="--d:1.4s;margin-top:3vh;text-align:center">${none ? "Todos na linha de largada. A bandeira quadriculada é 100% da meta do ano." : "A bandeira quadriculada é 100% da meta do ano de cada vendedor."}</p>`; },
+  destaque(){ const s = DATA.sellers[TVS.cycle % DATA.sellers.length]; if (!s) return null;
+    const st = standings(), me = st.find(x => x.s === s), ab = above(st, me), none = DATA.ref < 0;
+    return `<div class="split" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div><span class="kicker">Destaque individual</span>
+      <div class="giant" style="color:${s.color};font-size:${gsize(s.name)}">${spell(s.name.toUpperCase())}</div>
+      <div class="rv" style="--d:1s;margin-top:2vh"><span class="pill">${none ? "Largada 2027" : ab ? ordA(me.rank) + " posição" : "Líder do ranking"}</span></div>
+      <p class="rv" style="--d:1.3s;font:700 1.9em/1.25 Sora;margin-top:3vh;text-wrap:balance">${none ? "A primeira venda já coloca no topo do ranking." : ab ? `Faltam <span class="gt">${ppLong(ab.v - me.v)}</span> para passar ${esc(ab.s.name)}` : "Na frente de todo mundo. Agora é segurar a ponta!"}</p></div>
+      <div class="kpis3" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[["Meta até o mês", none ? "0%" : cnt(s.pctYTD, "pct", .6)], ["Meta do ano atingida", cnt(s.pctAno, "pct", .8)], ["Clientes que compraram", s.clients.length ? cnt(s.cliPct, "pct", 1) : "–"], ["Melhor mês", s.best.i >= 0 ? MES[s.best.i] + " · " + Math.round(s.best.v * 100) + "%" : "–"], ["Distância do líder", none || !ab ? "–" : pp(st[0].v - me.v)], ["Falta p/ meta do ano", pctA(Math.max(0, 1 - s.pctAno))]]
+        .map(([a, b], i) => `<div class="kb rv" style="--d:${.5 + i * .15}s"><span>${a}</span><b style="font-size:1.9em">${b}</b></div>`).join("")}</div></div>`; }
+};
+
+/* ---------- anúncio de virada ---------- */
+const ANN_T = [0, 2, 5, 9, 13.2], ANN_DUR = 17;
+function annHTML(e){
+  const W = sName(e.who), O = e.over ? sName(e.over) : null, cw = W?.color || "#ED2393", rank = e.rank;
+  const head = { lideranca:"Temos uma nova liderança!", virada:"Temos uma virada no ranking!", abertura:"O placar foi aberto!", meta:"Meta batida!" }[e.type];
+  const line2 = e.type === "abertura" ? `${e.who} fez a primeira venda!` : e.type === "meta" ? `${e.who} alcançou 100% da meta do ano!` : `${e.who} ultrapassou ${e.over}!`;
+  const close = { lideranca:"A disputa pelo topo está pegando fogo!", virada:`A briga pela ${ordA(rank)} posição esquentou!`, abertura:"Que comece a disputa!", meta:"Quem será o próximo?" }[e.type];
+  const wv = W ? W.pctYTD : 0, ov = O ? O.pctYTD : 0, diff = wv - ov;
+  const conf = Array.from({length: 70}, (_, i) => `<i style="left:${(i * 53) % 100}%;background:${["#ED2393","#FF6B35","#FFDB3C","#fff"][i % 4]};animation-delay:${(i % 14) * .22}s;animation-duration:${2.4 + (i % 6) * .45}s"></i>`).join("");
+  const bursts = [[20,30,"#ED2393",0],[78,26,"#FFDB3C",.5],[60,70,"#FF6B35",1],[30,74,"#FFDB3C",1.4]].map(([x,y,c,d]) => `<span class="burst" style="left:${x}%;top:${y}%;--c:${c};--d:${d}s"></span>`).join("");
+  return `${e.preview ? '<div class="preview">PRÉVIA · SIMULAÇÃO, NÃO É RESULTADO REAL</div>' : ""}<div class="siren"></div><div class="flash" id="annFlash"></div>
+    <div class="stg s0"><div style="display:grid;place-items:center;gap:4vh"><div class="ring"></div><div class="scan">ATUALIZAÇÃO DO RANKING</div></div></div>
+    <div class="stg s1"><div class="slam shake gt">${esc(head)}</div></div>
+    <div class="stg s2"><div style="width:100%"><div class="hl" style="font-size:3.6em">${esc(line2)}</div>
+      ${O ? `<div class="swap"><div class="scard win" id="cw" style="top:15vh" data-n="${ord(rank)}"><span class="p">${ord(e.wPrev || rank + 1)}</span><span class="nm" style="color:${cw}">${esc(e.who)}</span><b>${pctA(wv)}</b></div>
+        <div class="scard" id="co" style="top:0" data-n="${ord(e.oNow || rank + 1)}"><span class="p">${ord(e.oPrev || rank)}</span><span class="nm" style="color:${O.color}">${esc(e.over)}</span><b>${pctA(ov)}</b></div></div>` : ""}</div></div>
+    <div class="stg s3"><div class="confetti">${conf}</div>${bursts}<div style="display:grid;place-items:center;gap:1.6vh"><div class="giant" style="color:${cw};font-size:${gsize(e.who.split("").join(" "))}">${spell(e.who.toUpperCase().split("").join(" "), .1)}</div>
+      <div class="hl gt" style="font-size:3.6em">${e.type === "meta" ? "100% da meta do ano!" : `assume a ${ordA(rank)} colocação!`}</div>
+      <div class="big-num">${cnt(wv, "pct", .6, 2000)} <span class="muted" style="font-size:.4em">da meta</span></div>${O && diff > 0 ? `<span class="pill" style="font-size:1.3em">${cnt(diff, "pp", 1.2)} à frente de ${esc(e.over)}</span>` : ""}${e.others?.length ? `<span class="muted">e também passou ${esc(e.others.join(" e "))}</span>` : ""}</div></div>
+    <div class="stg s4"><div class="confetti">${conf}</div><div class="slam gt" style="font-size:5em">${esc(close)}</div></div>`; }
+function annStage(el, n){
+  if (!el) return;
+  el.querySelectorAll(".stg").forEach((s, k) => s.classList.toggle("show", k === n));
+  const s = el.querySelector(".s" + n); if (s) countUps(s);
+  if (n === 1 || n === 3) { const f = el.querySelector("#annFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  if (n === 2) setTimeout(() => { const w = el.querySelector("#cw"), o = el.querySelector("#co"); if (w && o){ w.style.top = "0"; o.style.top = "15vh"; w.querySelector(".p").textContent = w.dataset.n; o.querySelector(".p").textContent = o.dataset.n; } }, 1200); }
+
+/* ---------- motor da transmissão ---------- */
+function buildList(){ const c = cfg(); TVS.list = SCENES.map(s => s[0]).filter(id => c.slides.includes(id) && SC[id]() !== null); if (!TVS.list.length) TVS.list = ["lider"]; }
+function mount(html, cls){
+  const stage = $("#stage");
+  stage.querySelectorAll(".scene:not(.out)").forEach(o => { o.classList.remove("in"); o.classList.add("out"); setTimeout(() => o.remove(), 800); });
+  if (TVS.chart){ const c = TVS.chart; setTimeout(() => c.destroy(), 800); TVS.chart = null; }
+  const el = document.createElement("section"); el.className = "scene " + (cls || ""); el.innerHTML = html; stage.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("in"); enter(el); }));
+  TVS.start = performance.now(); TVS.pausedAt = TVS.start; return el; }
+function enter(el){
+  countUps(el);
+  setTimeout(() => { el.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%"); el.querySelectorAll("[data-l]").forEach(b => b.style.left = b.dataset.l + "%");
+    el.querySelectorAll("[data-h]").forEach(b => b.style.height = Math.max(2, b.dataset.h) + "%"); }, 450);
+  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k === "part" ? cfgPart(true) : cfgEvol(true);
+    if (k === "evol") c.options.animation = { x:{ type:"number", easing:"linear", duration:180, from:NaN, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 }, y:{ type:"number", easing:"linear", duration:180, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 } };
+    else c.options.animation = { animateRotate:true, duration:1800 };
+    c.options.plugins.legend.labels.font.size = Math.round(Math.max(16, innerWidth / 80));
+    setTimeout(() => { if (el.isConnected) TVS.chart = new Chart(cv, c); }, 500); } }
+function playScene(i){
+  TVS.i = i; let html = SC[TVS.list[i]]();
+  if (html === null){ buildList(); TVS.i = 0; html = SC[TVS.list[0]]() || SC.lider(); }
+  TVS.cur = { id: TVS.list[TVS.i], dur: cfg().sec * 1000 }; mount(html);
+  const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>` : ""; }
+function playAnn(e){
+  if (TVS.resume < 0 && TVS.cur && !TVS.cur.ann) TVS.resume = TVS.i;
+  TVS.cur = { ann: e, dur: ANN_DUR * 1000 }; TVS.stage = -1; mount(annHTML(e), "ann");
+  $("#tvNextUp").innerHTML = `<b style="color:#FFDB3C">Anúncio especial</b>`; }
+function finishAnn(){
+  const e = TVS.cur.ann; if (!e.preview){ PLAYED.push(e.key); QUEUE = QUEUE.filter(q => q.key !== e.key); saveEv(); }
+  if (QUEUE.length) return playAnn(QUEUE[0]);
+  const r = TVS.resume < 0 ? 0 : TVS.resume; TVS.resume = -1; buildList(); playScene(Math.min(r, TVS.list.length - 1)); }
+function next(d){
+  if (TVS.cur?.ann){ if (d > 0) finishAnn(); return; }
+  let i = TVS.i + d; if (i >= TVS.list.length){ i = 0; TVS.cycle++; buildList(); } if (i < 0) i = TVS.list.length - 1; playScene(i); }
+function tick(){
+  const now = performance.now(), el = (TVS.paused ? TVS.pausedAt : now) - TVS.start, dur = TVS.cur?.dur || 10000;
+  $("#tvProg").style.width = Math.min(100, el / dur * 100) + "%";
+  $("#tvClock").textContent = new Date().toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+  if (!TVS.paused){
+    if (TVS.cur?.ann){ const n = ANN_T.filter(t => el / 1000 >= t).length - 1; if (n !== TVS.stage){ TVS.stage = n; annStage($("#stage .scene.ann:not(.out)"), n); } }
+    else if (QUEUE.length) playAnn(QUEUE[0]);                       // virada interrompe a programação normal
+    if (el >= dur){ if (TVS.cur?.ann) finishAnn(); else next(1); } }
+  TVS.raf = requestAnimationFrame(tick); }
+let WAKE = null; async function wake(){ try{ WAKE = await navigator.wakeLock?.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && document.body.classList.contains("tv")) wake(); });
+function enterTV(){ if (!DATA) return; document.body.classList.add("tv"); TVS.cycle = 0; TVS.resume = -1; buildList(); TVS.cur = null;
+  if (QUEUE.length) playAnn(QUEUE[0]); else playScene(0);
+  cancelAnimationFrame(TVS.raf); TVS.raf = requestAnimationFrame(tick); wake(); updTV(); $("#tv").classList.add("idle");
+  $("#tv").classList.toggle("needfs", !document.fullscreenElement); if (location.hash !== "#tv") history.replaceState(null, "", "#tv"); }
+function exitTV(){ document.body.classList.remove("tv"); cancelAnimationFrame(TVS.raf); if (TVS.chart){ TVS.chart.destroy(); TVS.chart = null; } $("#stage").innerHTML = "";
+  WAKE?.release?.().catch(()=>{}); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); if (location.hash === "#tv") history.replaceState(null, "", location.pathname + location.search); }
+function updTV(){ $("#tvUpd").textContent = DEMO ? `DEMONSTRAÇÃO · dados fictícios · ${DEMO_K ? MESX[DEMO_K - 1] : "largada"}` : LOADED_AT ? "Planilha lida às " + LOADED_AT.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }) : ""; }
+async function fullscreen(){ try{ if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }catch(e){ toast({ title:"Tela cheia indisponível", text:"Use a tecla F11 do navegador para ocupar a tela toda." }); } }
+document.addEventListener("fullscreenchange", () => $("#tv").classList.toggle("needfs", !document.fullscreenElement && document.body.classList.contains("tv")));
+let IDLE = null; $("#tv").addEventListener("mousemove", () => { $("#tv").classList.remove("idle"); clearTimeout(IDLE); IDLE = setTimeout(() => $("#tv").classList.add("idle"), 3000); });
+function setPause(p){ if (p === TVS.paused) return; TVS.paused = p; if (p) TVS.pausedAt = performance.now(); else TVS.start += performance.now() - TVS.pausedAt; $("#tv").classList.toggle("paused", p); $("#tvPause").textContent = p ? "Continuar" : "Pausar"; }
+
+/* ======================= EVENTOS ======================= */
+$("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; SEL = b.dataset.n; store.set("sel", SEL); RIVAL = null;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.n === SEL)); renderDuel(); renderClients(); });
+$("#rival").addEventListener("change", e => { RIVAL = e.target.value; drawH2H(); });
+$("#btnRefresh").addEventListener("click", () => DEMO ? demoStep() : load());
+$("#btnTv").addEventListener("click", () => { enterTV(); fullscreen(); });
+$("#tvStartFs").addEventListener("click", fullscreen);
+$("#tvExit").addEventListener("click", exitTV); $("#tvFull").addEventListener("click", fullscreen);
+$("#tvNext").addEventListener("click", () => next(1)); $("#tvPrev").addEventListener("click", () => next(-1));
+$("#tvPause").addEventListener("click", () => setPause(!TVS.paused));
+document.addEventListener("keydown", e => { if (!document.body.classList.contains("tv") || $("#cfg").open) return;
+  if (e.key === "ArrowRight") next(1); else if (e.key === "ArrowLeft") next(-1); else if (e.key === " "){ e.preventDefault(); setPause(!TVS.paused); }
+  else if (e.key === "Escape" && !document.fullscreenElement) exitTV(); else if (e.key.toLowerCase() === "f") fullscreen(); else if (DEMO && e.key.toLowerCase() === "m") demoStep(); });
+$("#tvCfg").addEventListener("click", () => { const c = cfg(); $("#cfgSec").value = c.sec; $("#cfgRef").value = DEMO ? c.demoStep : c.refresh; $("#cfgAuto").checked = c.auto;
+  $("#cfgSlides").innerHTML = SCENES.map(([id, n]) => `<label><input type="checkbox" value="${id}" ${c.slides.includes(id) ? "checked" : ""}> ${n}</label>`).join("");
+  setPause(true); try{ $("#cfg").showModal(); }catch(_){} });
+$("#cfgPreview").addEventListener("click", () => { const st = standings(); $("#cfg").close("cancel");
+  if (st.length < 2) return; playAnn({ type:"lideranca", who: st[1].s.name, over: st[0].s.name, rank:1, wPrev:2, oPrev:1, oNow:2, preview:true, key:"preview" }); });
+$("#cfg").addEventListener("close", () => { if ($("#cfg").returnValue === "ok"){
+    const slides = [...document.querySelectorAll("#cfgSlides input:checked")].map(i => i.value), c = cfg(), v = Math.max(1, +$("#cfgRef").value || 5);
+    store.set("tvcfg2", { sec: Math.max(5, +$("#cfgSec").value || 10), refresh: DEMO ? c.refresh : v, demoStep: DEMO ? Math.max(10, v) : c.demoStep, auto: $("#cfgAuto").checked, slides: slides.length ? slides : ["lider"] });
+    schedule(); if (document.body.classList.contains("tv") && !TVS.cur?.ann){ buildList(); playScene(0); } }
+  setPause(false); });
+$("#setup").addEventListener("close", () => { if ($("#setup").returnValue !== "ok") return;
+  const m = $("#setupUrl").value.match(/\/d\/e\/([\w-]+)/); if (m){ store.set("pubKey", m[1]); load(); } else { $("#setupErr").textContent = "Esse link não parece um link de publicação (ele contém /d/e/2PACX…)."; $("#setup").showModal(); } });
+let REF_T = null, FIRST_T = null; function schedule(){ clearInterval(REF_T); clearTimeout(FIRST_T);
+  if (DEMO){ FIRST_T = setTimeout(demoStep, 15000); REF_T = setInterval(demoStep, cfg().demoStep * 1000); } else REF_T = setInterval(load, cfg().refresh * 60000); }
+if (DEMO){ document.body.classList.add("demo"); $("#demoNext").addEventListener("click", demoStep); $("#cfgRefLabel").firstChild.textContent = "Avançar 1 mês simulado a cada (segundos)"; }
+
+schedule();
+load().then(() => { if (DATA && (location.hash === "#tv" || cfg().auto)) enterTV(); });
+
+}
+</script>
+</body>
+</html>
