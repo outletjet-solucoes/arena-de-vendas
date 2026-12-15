@@ -306,6 +306,9 @@ table{width:100%;border-collapse:collapse}
     <div class="card ma"><div class="ma-h"><h3 id="maMesT">Mês atual</h3><select id="maSel" aria-label="Escolher o mês"></select></div><p class="hint" id="maMesH"></p><div id="maMes"></div></div>
     <div class="card ma"><div class="ma-h"><h3 id="maAnoT">Ano todo</h3></div><p class="hint" id="maAnoH"></p><div id="maAno"></div></div>
   </div>
+  <div class="card ma" style="margin-top:18px"><div class="ma-h"><h3>Participação de cada vendedor no faturamento do mês</h3></div>
+    <p class="hint">Quanto cada vendedor representa do total vendido em cada mês (a soma total do mês da planilha de metas). "Outros" = demais vendedores e comissões de fornecedores.</p>
+    <div class="scroll"><table class="rank" id="shTab"></table></div></div>
 </div></section>
 
 <section class="band" id="ranking"><div class="wrap">
@@ -1268,7 +1271,7 @@ async function load(){
     else if (window.OJ_ARENA){ // versão pública: dados do ano atual (2026 até dezembro, 2027 a partir de janeiro)
       const a = await window.OJ_ARENA();
       DATA = compute({ sellers: a.sellers.map((s, i) => ({ name: s.name, color: CONFIG.cores[s.name] || CONFIG.cores[s.name + "-ES"] || CONFIG.coresExtras[i % CONFIG.coresExtras.length],
-        metaM: s.metaM, realM: s.realM, bonusM: Array(12).fill(0), comM: Array(12).fill(""), clients: (s.clients || []).map(c => ({ name: c.name, city: c.city || "", m: [], total: c.total })) })), rules: {}, missing: [], empresa: a.empresa, share: a.share, metaShare: a.metaShare, ano: a.ano, fonte: a.fonte, topCliPub: a.topCli }); }
+        metaM: s.metaM, realM: s.realM, bonusM: Array(12).fill(0), comM: Array(12).fill(""), clients: (s.clients || []).map(c => ({ name: c.name, city: c.city || "", m: [], total: c.total })) })), rules: {}, missing: [], empresa: a.empresa, share: a.share, metaShare: a.metaShare, ano: a.ano, fonte: a.fonte, topCliPub: a.topCli, shareM: a.shareM }); }
     else {
       const [metasRows, rulesRows] = await Promise.all([getSheet(CONFIG.gids.metas), getSheet(CONFIG.gids.premissas).catch(()=>[])]);
       const metas = parseMetas(metasRows);
@@ -1292,10 +1295,13 @@ async function load(){
 function compute(d){
   const S = d.sellers;
   let ref = -1; for (let m=0;m<12;m++) if (S.some(s => s.realM[m] > 0)) ref = m;
+  // meta "até agora": vai até o mês atual (no ano corrente), mesmo que o mês ainda não tenha vendas lançadas
+  let refM = ref; if (!window.OJ_DEMO){ const p = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit" }).format(new Date()).split("-").map(Number), ano = d.ano || 2027;
+    if (p[0] === ano) refM = Math.max(ref, p[1] - 1); else if (p[0] > ano) refM = 11; }
   for (const s of S){
     const sum = a => a.reduce((x,y)=>x+y,0);
     s.total = sum(s.realM); s.metaAno = sum(s.metaM);
-    s.metaYTD = ref < 0 ? 0 : sum(s.metaM.slice(0,ref+1));
+    s.metaYTD = refM < 0 ? 0 : sum(s.metaM.slice(0,refM+1));
     s.pctYTD = s.metaYTD ? s.total/s.metaYTD : 0;                       // % da meta acumulada até o mês  (critério do ranking)
     s.pctAno = s.metaAno ? s.total/s.metaAno : 0;                       // % da meta do ano inteiro
     s.pctM = s.realM.map((v,m) => s.metaM[m] ? v/s.metaM[m] : 0);         // % da meta de cada mês
@@ -1312,7 +1318,7 @@ function compute(d){
   T.realM = MES.map((_,m) => S.reduce((a,s)=>a+s.realM[m],0)); T.metaM = MES.map((_,m) => S.reduce((a,s)=>a+s.metaM[m],0));
   if (d.empresa){ // totais da empresa em R$ vindos direto da planilha (a fonte pública manda os vendedores só em proporção)
     T.realM = d.empresa.realM.slice(); T.metaM = d.empresa.metaM.slice();
-    const sm = a => a.reduce((x,y)=>x+y,0); T.total = sm(T.realM); T.metaAno = sm(T.metaM); T.metaYTD = ref < 0 ? 0 : sm(T.metaM.slice(0, ref+1));
+    const sm = a => a.reduce((x,y)=>x+y,0); T.total = sm(T.realM); T.metaAno = sm(T.metaM); T.metaYTD = refM < 0 ? 0 : sm(T.metaM.slice(0, refM+1));
     T.pctYTD = T.metaYTD ? T.total/T.metaYTD : 0; T.pctAno = T.metaAno ? T.total/T.metaAno : 0; }
   const meses = ref + 1; T.media = meses ? T.total / meses : 0; T.proj = T.media * 12; T.falta = Math.max(0, T.metaAno - T.total);
   T.restam = 11 - ref; T.precisa = T.restam > 0 ? T.falta / T.restam : 0;
@@ -1321,7 +1327,9 @@ function compute(d){
   const cm = new Map(); S.forEach(s => s.clients.forEach(c => { if (c.total > 0) cm.set(c.name, (cm.get(c.name) || 0) + c.total); }));
   T.topCli = [...cm].map(([name, total]) => ({ name, total, share: T.total ? total / T.total : 0 })).sort((a,b) => b.total - a.total).slice(0, 6);
   if (d.topCliPub) T.topCli = d.topCliPub;
-  d.ref = ref; d.team = T; return d; }
+  // participação de cada vendedor no faturamento total de cada mês
+  S.forEach(s => { s.shareM = d.shareM && d.shareM[s.name] ? d.shareM[s.name] : T.realM.map((t, m) => t ? s.realM[m] / t : 0); });
+  d.ref = ref; d.refM = refM; d.team = T; return d; }
 function standings(upTo){
   const S = DATA.sellers.map(s => {
     let v = s.pctYTD; if (upTo !== undefined){ const t = s.realM.slice(0, upTo+1).reduce((a,b)=>a+b,0), my = s.metaM.slice(0, upTo+1).reduce((a,b)=>a+b,0); v = my ? t/my : 0; }
@@ -1329,8 +1337,8 @@ function standings(upTo){
   let last = null, rank = 0; S.forEach((x,i) => { if (last === null || x.v < last - 1e-9){ rank = i+1; last = x.v; } x.rank = rank; });
   return S; }
 function movement(name){
-  if (DATA.ref < 1) return 0;
-  return standings(DATA.ref-1).find(x => x.s.name === name).rank - standings(DATA.ref).find(x => x.s.name === name).rank; }
+  if (DATA.refM < 1) return 0;
+  return standings(DATA.refM-1).find(x => x.s.name === name).rank - standings().find(x => x.s.name === name).rank; }
 const pp = v => (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) + " p.p.";
 const ppLong = v => { const n = (v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}); return n + (n === "1,0" ? " ponto percentual" : " pontos percentuais"); };
 const brl = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
@@ -1350,8 +1358,8 @@ function render(){
   const D = DATA, T = D.team, st = standings(), none = D.ref < 0;
   const ht = $("#heroTitle"); if (ht) ht.textContent = "Placar de vendas " + ANO();
   $("#heroLead").textContent = none ? "A temporada " + ANO() + " ainda não começou: nenhuma venda foi lançada. Assim que entrarem as primeiras vendas, o placar se movimenta sozinho."
-    : `Ranking pelo % da meta atingido até ${MESX[D.ref]}. Quem está na frente e quantos pontos faltam para subir.`;
-  $("#kpis").innerHTML = [["Meta da equipe até " + (none ? "agora" : MES[D.ref]), none ? "–" : pctA(T.pctYTD)], ["Meta do ano já atingida", pctA(T.pctAno)],
+    : `Ranking pelo % da meta atingido até ${MESX[D.refM]}. Quem está na frente e quantos pontos faltam para subir.`;
+  $("#kpis").innerHTML = [["Meta da equipe até " + (none ? "agora" : MES[D.refM]), none ? "–" : pctA(T.pctYTD)], ["Meta do ano já atingida", pctA(T.pctAno)],
     ["Vendedores acima de 100%", none ? "–" : Math.round(D.sellers.filter(s => s.pctYTD >= 1).length / D.sellers.length * 100) + "%"], ["Clientes que já compraram", T.cli ? (D.empresa ? String(T.ativos) : pctA(T.ativos / T.cli)) : "–"]]
     .map(([a,b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
   $("#podium").innerHTML = podiumHTML();
@@ -1363,7 +1371,7 @@ function render(){
       <td class="num">${pctA(s.pctAno)}</td><td class="num">${ab ? pp(ab.v - x.v) : (none ? "–" : "Líder")}</td><td class="num">${s.clients.length ? (D.empresa ? s.ativos : pctA(s.cliPct)) : "–"}</td></tr>`; }).join("");
   if (!SEL || !D.sellers.some(s => s.name === SEL)) SEL = D.sellers[0]?.name;
   $("#chips").innerHTML = D.sellers.map(s => `<button type="button" class="chip" data-n="${esc(s.name)}" style="--c:${s.color}" aria-pressed="${s.name===SEL}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join("");
-  renderMesAno();
+  renderMesAno(); renderShareMes();
   renderDuel(); renderCharts(); renderClients(); renderNotes();
   if (document.body.classList.contains("tv")) updTV(); }
 function duelMsg(name){
@@ -1470,8 +1478,19 @@ function renderMesAno(){
   $("#maMes").innerHTML = mes.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, x.p >= 1 ? "bateu a meta" : "")).join("") + linha("", "Equipe", "", tM, "", true);
   const ano = S.map(s => ({ s, p: s.pctAno })).sort((a, b) => b.p - a.p);
   $("#maAnoT").textContent = "Ano todo · " + ANO();
-  $("#maAnoH").textContent = "Tudo o que foi vendido no ano ÷ meta do ano inteiro (jan a dez). Entre parênteses, o % da meta até " + (D.ref >= 0 ? MESX[D.ref] : "agora") + ".";
-  $("#maAno").innerHTML = ano.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, D.ref >= 0 ? `(${pctA(x.s.pctYTD)} até ${MES[D.ref]})` : "")).join("") + linha("", "Equipe", "", T.pctAno, D.ref >= 0 ? `(${pctA(T.pctYTD)} até ${MES[D.ref]})` : "", true);
+  $("#maAnoH").textContent = "Tudo o que foi vendido no ano ÷ meta do ano inteiro (jan a dez). Entre parênteses, o % da meta até " + (D.refM >= 0 ? MESX[D.refM] : "agora") + ".";
+  $("#maAno").innerHTML = ano.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, D.refM >= 0 ? `(${pctA(x.s.pctYTD)} até ${MES[D.refM]})` : "")).join("") + linha("", "Equipe", "", T.pctAno, D.refM >= 0 ? `(${pctA(T.pctYTD)} até ${MES[D.refM]})` : "", true);
+}
+function renderShareMes(){
+  const D = DATA, S = D.sellers, el = $("#shTab"); if (!el) return;
+  const ate = Math.max(D.refM, D.ref, 0), meses = MES.slice(0, ate + 1).map((_, i) => i);
+  const cel = (p, cor) => `<td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar" style="min-width:60px;max-width:110px"><i style="width:${Math.min(1, p) * 100}%;background:${cor}"></i></div><span class="num" style="min-width:48px;text-align:right">${pctA(p)}</span></div></td>`;
+  const tot = m => D.team.realM[m];
+  el.innerHTML = `<thead><tr><th style="text-align:left">Mês</th>${S.map(s => `<th>${esc(s.name)}</th>`).join("")}<th>Outros</th><th>Líder do mês</th></tr></thead><tbody>` +
+    meses.map(m => { const ps = S.map(s => s.shareM[m] || 0), out = Math.max(0, 1 - ps.reduce((a, b) => a + b, 0)), lid = tot(m) ? S[ps.indexOf(Math.max(...ps))] : null;
+      return `<tr><td style="text-align:left;font-weight:700">${MESX[m]}</td>${S.map((s, i) => tot(m) ? cel(ps[i], s.color) : `<td class="num">–</td>`).join("")}${tot(m) ? cel(out, "var(--faint)") : `<td class="num">–</td>`}<td>${lid ? `<span class="seller"><span class="dot" style="background:${lid.color}"></span>${esc(lid.name)}</span>` : `<span class="hint">sem vendas lançadas</span>`}</td></tr>`; }).join("") +
+    (() => { const tt = D.team.realM.reduce((a, b) => a + b, 0), ps = S.map(s => tt ? s.shareM.reduce((a, p, m) => a + p * D.team.realM[m], 0) / tt : 0), out = Math.max(0, 1 - ps.reduce((a, b) => a + b, 0));
+      return `<tr style="font-weight:800"><td style="text-align:left">Ano todo</td>${S.map((s, i) => cel(ps[i], s.color)).join("")}${cel(out, "var(--faint)")}<td></td></tr>`; })() + `</tbody>`;
 }
 function renderClients(){
   const s = DATA.sellers.find(x => x.name === SEL); $("#cliName").textContent = s.name;
@@ -1590,10 +1609,10 @@ const SC = {
       <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">% do faturamento total da empresa em 2026 (máquinas + insumos com NF-e)</p>`; },
   empresa(){ const T = DATA.team, none = DATA.ref < 0, bat = T.pctAno >= 1;
     return `<div class="split" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div><span class="kicker">Faturamento da empresa</span>
-      <div class="hl" style="font-size:2.8em">${none ? "OutletJet · temporada " + ANO() : "OutletJet até " + MESX[DATA.ref]}</div>
+      <div class="hl" style="font-size:2.8em">${none ? "OutletJet · temporada " + ANO() : "OutletJet até " + MESX[DATA.refM]}</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(T.total, "brl", .4, 2400)}</div>
       <p class="rv muted" style="--d:.7s;font-size:1.45em;margin:.7em 0">faturados de <b style="color:#F8F6F3">${brl(T.metaAno)}</b> da meta do ano</p>
-      <div class="rv" style="--d:1.1s;display:flex;gap:1em;flex-wrap:wrap"><span class="pill" style="font-size:1.2em">${bat ? "META DO ANO BATIDA!" : "Faltam " + brl(T.falta)}</span>${none ? "" : `<span class="pill" style="font-size:1.2em">${pctA(T.pctYTD)} da meta até ${MES[DATA.ref]}</span>`}</div></div>
+      <div class="rv" style="--d:1.1s;display:flex;gap:1em;flex-wrap:wrap"><span class="pill" style="font-size:1.2em">${bat ? "META DO ANO BATIDA!" : "Faltam " + brl(T.falta)}</span>${none ? "" : `<span class="pill" style="font-size:1.2em">${pctA(T.pctYTD)} da meta até ${MES[DATA.refM]}</span>`}</div></div>
       <div style="display:grid;place-items:center"><div class="gauge" data-p="${Math.min(100, T.pctAno * 100)}"><div><b class="big-num">${cnt(T.pctAno, "pct", .6, 2400)}</b><span class="muted" style="font-weight:700">da meta anual</span></div></div></div></div>`; },
   empresaMes(){ const T = DATA.team; if (DATA.ref < 0) return null;
     return `<span class="kicker">Empresa mês a mês</span><div class="hl" style="font-size:2.5em">Faturamento da OutletJet × meta de cada mês</div>
@@ -1622,10 +1641,10 @@ const SC = {
       <span class="kicker rv" style="--d:.2s">${isNew ? "Temos um novo líder!" : "Líder do ranking"}</span>
       <div class="giant gt" style="font-size:${gsize(L.s.name.split("").join(" "))}">${spell(L.s.name.toUpperCase().split("").join(" "), .5)}</div>
       <div class="hl rv" style="--d:1.2s;font-size:2.4em">1º lugar do ranking!</div>
-      <div class="big-num rv" style="--d:1.4s">${cnt(L.v, "pct", 1.4)} <span class="muted" style="font-size:.4em">da meta até ${MES[DATA.ref]}</span></div>
+      <div class="big-num rv" style="--d:1.4s">${cnt(L.v, "pct", 1.4)} <span class="muted" style="font-size:.4em">da meta até ${MES[DATA.refM]}</span></div>
       <div class="rv" style="--d:2s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center"><span class="pill">${pctA(L.s.pctAno)} da meta do ano</span>${second && second.v < L.v ? `<span class="pill">${pp(L.v - second.v)} à frente de ${esc(second.s.name)}</span>` : ""}</div></div>`; },
   podio(){ const st = standings(), none = DATA.ref < 0, order = [[st[1],"p2",2,.6],[st[0],"p1",1,.2],[st[2],"p3",3,1]];
-    return `<span class="kicker">O pódio da equipe</span><div class="hl" style="font-size:2.6em">${none ? "Pódio em aberto" : "Os três melhores até " + MESX[DATA.ref]}</div>
+    return `<span class="kicker">O pódio da equipe</span><div class="hl" style="font-size:2.6em">${none ? "Pódio em aberto" : "Os três melhores até " + MESX[DATA.refM]}</div>
       <div class="pod">${order.map(([x, c, n, d]) => x ? `<div class="pstep ${c}">${none ? "" : medal(n).replace('class="medal"', `class="pmedal" style="--d:${d+.9}s"`)}
         <div class="pav rv" style="--d:${d+.7}s;background:${x.s.color};--c:${x.s.color}">${esc(initials(x.s.name))}</div><div class="nm rv" style="--d:${d+.8}s">${esc(x.s.name)}</div>
         <div class="vl rv" style="--d:${d+.9}s">${none ? '<span class="muted">0%</span>' : cnt(x.v, "pct", d + .9)}</div><div class="pblock" style="--d:${d}s">${none ? "?" : n}</div></div>` : "<div></div>").join("")}</div>`; },
@@ -1635,7 +1654,7 @@ const SC = {
       <div class="race">${[[a, d.me.v], [b, d.ab.v]].map(([s, v]) => `<div class="rl"><span>${esc(s.name)}</span><div class="trk"><i data-w="${v / max * 100}" style="background:${s.color}"></i></div><b>${cnt(v, "pct", .6)}</b></div>`).join("")}</div>
       <div class="callout rv" style="--d:1.6s"><em>${esc(a.name)}</em> está a <em>${cnt(d.gap, "ppl", 1.8)}</em> de ultrapassar ${esc(b.name)}!</div></div>`; },
   ranking(){ const st = standings(), none = DATA.ref < 0, top = Math.max(st[0]?.v || 0, 1);
-    return `<span class="kicker">${none ? "Largada " + ANO() : "Classificação geral · % da meta até " + MES[DATA.ref]}</span><div class="hl" style="font-size:2.6em">${none ? "Todos largam do zero" : "Ranking de vendas"}</div>
+    return `<span class="kicker">${none ? "Largada " + ANO() : "Classificação geral · % da meta até " + MES[DATA.refM]}</span><div class="hl" style="font-size:2.6em">${none ? "Todos largam do zero" : "Ranking de vendas"}</div>
       <div class="rk">${st.map((x, i) => { const s = x.s, mv = movement(s.name), ab = above(st, x);
         return `<div class="rrow ${x.rank === 1 && !none ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.4em 3.6em minmax(0,1.1fr) minmax(0,1.6fr) 8em 10em"><span class="p">${none ? "–" : ord(x.rank)}</span><span class="chipm ${mv>0?"up":mv<0?"dn":"eq"}">${mv>0?"▲ "+mv:mv<0?"▼ "+(-mv):"="}</span>
           <span class="av" style="background:${s.color}">${esc(initials(s.name))}</span><span class="nm">${esc(s.name)}</span><div class="rbar"><i data-w="${none ? 0 : x.v / top * 100}" style="background:${s.color}"></i></div>
@@ -1646,7 +1665,7 @@ const SC = {
       ${mv > 0 ? `<span class="pill rv" style="--d:1.5s">▲ subiu ${mv} ${mv > 1 ? "posições" : "posição"} no ranking</span>` : ""}</div>
       <div><p class="muted" style="font-weight:700">% da meta de cada mês · ${esc(s.name)}</p><div class="mbars">${s.pctM.map((v, i) => `<div class="${i === r ? "hot" : ""}"><span style="color:#F8F6F3">${i <= r && s.realM[i] ? Math.round(v*100) + "%" : ""}</span><i data-h="${v / mx * 100}" style="${i === r ? "" : `background:${s.color}66`}"></i>${MES[i]}</div>`).join("")}</div></div></div>`; },
   numeros(){ const T = DATA.team, none = T.total === 0;
-    return `<div class="split"><div><span class="kicker">Números da equipe</span><div class="hl" style="font-size:3em">${none ? "Pronto para a largada" : "Resultado até " + MESX[DATA.ref]}</div>
+    return `<div class="split"><div><span class="kicker">Números da equipe</span><div class="hl" style="font-size:3em">${none ? "Pronto para a largada" : "Resultado até " + MESX[DATA.refM]}</div>
       <div class="kpis3" style="grid-template-columns:1fr">${[["Meta da equipe até o mês", none ? "0%" : cnt(T.pctYTD, "pct", .4)], ["Meta do ano já atingida", cnt(T.pctAno, "pct", .6)], ["Clientes que já compraram", T.cli ? (DATA.empresa ? cnt(T.ativos, "int", .8) : cnt(T.ativos / T.cli, "pct", .8)) : "–"]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.3 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>
       <div><p style="font:700 1.3em Sora;text-transform:uppercase;margin:0 0 1vh">${none ? "Quanto da meta do ano cabe a cada um" : "Participação nas vendas da equipe"}</p><div class="chartbox"><canvas data-chart="part"></canvas></div></div></div>`; },
