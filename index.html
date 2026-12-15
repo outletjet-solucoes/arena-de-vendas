@@ -224,7 +224,7 @@ body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:
 <header class="top"><div class="wrap">
   <div class="brand"><span class="logos" role="img" aria-label="OutletJet e VJR Soluções Industriais"><i class="lg-oj"></i><b></b><i class="lg-vjr"></i></span>
     <div><small style="color:inherit;font-size:.78rem">Arena de</small><small style="color:inherit;font-size:.78rem">Vendas</small></div></div>
-  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
+  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
   <span class="status" id="status">Carregando dados…</span>
   <button class="btn" id="btnRefresh" type="button">Atualizar</button>
   <button class="btn hot" id="btnTv" type="button">Iniciar transmissão</button>
@@ -288,6 +288,26 @@ table{width:100%;border-collapse:collapse}
 .bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;min-width:110px}.bar i{display:block;height:100%;border-radius:inherit;transition:width .8s cubic-bezier(.16,1,.3,1)}
 .scroll{overflow-x:auto}
 </style>
+<style>
+@media(max-width:1400px){.top .status{display:none}}
+#mesano .ma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){#mesano .ma-grid{grid-template-columns:1fr}}
+#mesano .ma{padding:20px 22px}#mesano .ma-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+#mesano .ma h3{font-size:1.15rem;margin:0}#mesano .ma .hint{margin:0 0 14px}
+#mesano .mr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(90px,1.5fr) 64px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+#mesano .mr:last-child{border-bottom:0}#mesano .mr .p{font:700 .9rem 'Space Grotesk';color:var(--accent)}#mesano .mr .n{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+#mesano .mr .n small{font-weight:600;color:var(--faint);font-size:.75rem;white-space:nowrap}#mesano .mr .v{text-align:right;font:700 1rem 'Space Grotesk'}
+#mesano .mr .bar{position:relative;overflow:visible}#mesano .mr .bar::after{content:"";position:absolute;left:calc(100%/1.2);top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.35;border-radius:2px}
+#mesano .mr.team{border-top:2px solid var(--border);margin-top:4px}#mesano .ok{color:#0E7A44}
+</style>
+<section class="band" id="mesano"><div class="wrap">
+  <h2>Mês atual e ano</h2>
+  <p class="sub">Como cada vendedor está indo no mês e no ano todo, em % da própria meta. A risca na barra marca 100%.</p>
+  <div class="ma-grid">
+    <div class="card ma"><div class="ma-h"><h3 id="maMesT">Mês atual</h3><select id="maSel" aria-label="Escolher o mês"></select></div><p class="hint" id="maMesH"></p><div id="maMes"></div></div>
+    <div class="card ma"><div class="ma-h"><h3 id="maAnoT">Ano todo</h3></div><p class="hint" id="maAnoH"></p><div id="maAno"></div></div>
+  </div>
+</div></section>
+
 <section class="band" id="ranking"><div class="wrap">
   <h2>Ranking geral</h2>
   <p class="sub" id="rankSub">Ordenado pelo % da meta atingido até o mês. Seta = posições ganhas ou perdidas desde o mês anterior; p.p. = pontos percentuais.</p>
@@ -612,9 +632,49 @@ body.cv #central { display: block; }
         <div class="tscroll"><table class="tbl"><thead><tr><th>Mês</th><th class="n">OutletJet</th><th class="n">VJR</th><th class="n">Consolidado</th><th class="n">Part. OutletJet</th><th class="n">Part. VJR</th><th class="n">Meta da equipe</th><th class="n">Consolidado ÷ meta</th></tr></thead><tbody>
         ${MES.map((m, i) => { const a = E.OUTLETJET.TOTAL[i], b = E.VJR.TOTAL[i], t = a + b; if (i >= Math.max(n, 1) && !t) return ""; return `<tr><td>${MESX[i]}</td><td class="n">${brl(a)}</td><td class="n">${brl(b)}</td><td class="n"><b>${brl(t)}</b></td><td class="n">${t ? pc(a / t) : "—"}</td><td class="n">${t ? pc(b / t) : "—"}</td><td class="n">${meta[i] ? brl(meta[i]) : "—"}</td><td class="n">${meta[i] ? pc(t / meta[i]) : "—"}</td></tr>`; }).join("")}
         <tr><td><b>Total</b></td><td class="n"><b>${brl(oj)}</b></td><td class="n"><b>${brl(vj)}</b></td><td class="n"><b>${brl(tot)}</b></td><td class="n">${pc(oj / (tot || 1))}</td><td class="n">${pc(vj / (tot || 1))}</td><td class="n">${brl(somaAte(meta, n))}</td><td class="n">${somaAte(meta, n) ? pc(tot / somaAte(meta, n)) : "—"}</td></tr></tbody></table></div>
-        <p class="mini">O % da meta na Arena usa a "soma total para premiações" da planilha (inclui também comissões de fornecedores); aqui a comparação é só com o faturamento das duas empresas. Máquinas vendidas direto pelos fornecedores (a empresa recebe comissão) não entram no faturamento.</p></div>`;
+        <p class="mini">O % da meta na Arena usa a "soma total para premiações" da planilha (inclui também comissões de fornecedores); aqui a comparação é só com o faturamento das duas empresas. Máquinas vendidas direto pelos fornecedores (a empresa recebe comissão) não entram no faturamento.</p></div>
+      ${resumoVjr()}`;
   };
+  /* ---------- Resumo da VJR ---------- */
+  function resumoVjr() {
+    const V = C.vjr; if (!V) return "";
+    const n = C.mesesComDados, E = C.empresas.VJR, tot = somaAte(E.TOTAL, n), com = somaAte(E.SERVICOS_COM, n), ser = somaAte(E.SERVICOS, n), tec = ser - com, ven = somaAte(E.VENDAS, n), loc = somaAte(E.LOCACOES, n);
+    const nS = soma(V.mes.map(m => m.nS)), nV = soma(V.mes.map(m => m.nV)), nF = soma(V.mes.map(m => m.nF));
+    const best = E.TOTAL.slice(0, n).reduce((b, v, i) => v > b.v ? { v, i } : b, { v: 0, i: -1 });
+    const sv = C.servicos.registros, cat = {}, tecs = {}; sv.forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + 1; const t = x.tec || "Não informado"; tecs[t] = (tecs[t] || 0) + 1; });
+    const catL = Object.entries(cat).sort((a, b) => b[1] - a[1]), tecL = Object.entries(tecs).filter(([t]) => t !== "Não informado").sort((a, b) => b[1] - a[1]);
+    const pg = estado.vjrPg || 0, POR = 10;
+    return `<div style="margin-top:34px"><span class="eyebrow" style="color:var(--accent)">Resumo da VJR · 2026</span><h2 style="font:800 clamp(24px,3vw,34px) 'Sora';margin:6px 0 6px">O que a VJR faturou</h2>
+      <p class="lead">Serviços técnicos, comissões de fornecedores, vendas e locações da VJR. Valores em R$ da planilha de metas; quantidades e participações das notas (NFS-e e NF-e) da VJR.</p>
+      <div class="kgrid">${kc("Faturamento VJR", brl(tot), "jan a " + (MESX[n - 1] || "—"), true)}${kc("Serviços técnicos", brl(tec), pc(tec / (tot || 1)) + " do faturamento da VJR")}${kc("Comissões de fornecedores", brl(com), "lançadas em manutenções · " + int(nF) + " notas")}
+        ${kc("Vendas (máquinas e peças)", brl(ven), int(nV) + " NF-e de venda")}${kc("Locações", brl(loc), "aluguel de máquinas")}${kc("Ticket médio do serviço", brl(tec / (nS || 1)), int(nS) + " NFS-e de serviço técnico")}
+        ${kc("Clientes atendidos", int(V.clientes), "serviços e vendas da VJR")}${kc("Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? brl(best.v) : "")}${kc("Média por mês", brl(tot / (n || 1)), "faturamento médio")}</div>
+      <div class="g2"><div class="pn"><h3>VJR mês a mês</h3><p class="sub">Serviços técnicos, comissões de fornecedores, vendas e locações.</p><div class="cbox"><canvas id="cvM"></canvas></div></div>
+        <div class="pn"><h3>Composição do faturamento</h3><p class="sub">De onde vem o faturamento da VJR.</p><div class="cbox"><canvas id="cvC"></canvas></div></div></div>
+      <div class="pn" style="margin-top:16px"><h3>Tabela mensal da VJR</h3><div class="tscroll"><table class="tbl"><thead><tr><th>Mês</th><th class="n">Serviços técnicos</th><th class="n">Comissões fornec.</th><th class="n">Vendas</th><th class="n">Locações</th><th class="n">Total</th><th class="n">NFS-e serviço</th><th class="n">NF-e venda</th></tr></thead><tbody>
+        ${MES.slice(0, Math.max(n, 1)).map((_, i) => `<tr><td>${MESX[i]}</td><td class="n">${brl(E.SERVICOS[i] - E.SERVICOS_COM[i])}</td><td class="n">${brl(E.SERVICOS_COM[i])}</td><td class="n">${brl(E.VENDAS[i])}</td><td class="n">${brl(E.LOCACOES[i])}</td><td class="n"><b>${brl(E.TOTAL[i])}</b></td><td class="n">${int(V.mes[i].nS)}</td><td class="n">${int(V.mes[i].nV)}</td></tr>`).join("")}
+        <tr><td><b>Total</b></td><td class="n"><b>${brl(tec)}</b></td><td class="n"><b>${brl(com)}</b></td><td class="n"><b>${brl(ven)}</b></td><td class="n"><b>${brl(loc)}</b></td><td class="n"><b>${brl(tot)}</b></td><td class="n"><b>${int(nS)}</b></td><td class="n"><b>${int(nV)}</b></td></tr></tbody></table></div></div>
+      <div class="g3"><div class="pn"><h3>Maiores clientes da VJR</h3><p class="sub">% do faturado nas notas da VJR (serviços + vendas).</p>${rank(V.topCli.slice(0, 8).map(c => ({ id: c.id, nome: (C.cliPorId[c.id] || {}).nome || c.nome, v: c.w })), pc, COR.VJR)}</div>
+        <div class="pn"><h3>Comissões de fornecedores</h3><p class="sub">% do faturado nas notas da VJR e nº de notas (comissões e feiras).</p>${rank(V.forn.map(f => ({ id: "", nome: f.nome + " · " + f.n + " nota" + (f.n > 1 ? "s" : "") + (f.feira ? " (" + f.feira + " feira" + (f.feira > 1 ? "s" : "") + ")" : ""), v: f.w })), pc, COR.VJR)}</div>
+        <div class="pn"><h3>Serviços da VJR</h3><p class="sub">Tipos mais feitos e técnicos (quantidade).</p>${rank(catL.slice(0, 5).map(([k, v]) => ({ id: "", nome: k, v })), v => int(v), COR.SERVICOS)}<div style="height:12px"></div>${rank(tecL.slice(0, 5).map(([k, v]) => ({ id: "", nome: k.charAt(0) + k.slice(1).toLowerCase(), v })), v => int(v) + " serv.", COR.SERVICOS)}</div></div>
+      <div class="pn" style="margin-top:16px"><h3>Vendas da VJR</h3><p class="sub">${int(V.vendas.length)} NF-e de venda em 2026, da mais recente para a mais antiga.</p>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Item</th><th>Vendedor</th><th class="n">% das notas VJR</th></tr></thead><tbody>
+        ${V.vendas.slice(pg * POR, pg * POR + POR).map(x => `<tr><td>${dataBR(x.d)}</td><td>${cliLink(x.id, (C.cliPorId[x.id] || {}).nome || x.cli)}</td><td>${esc(x.desc || "—")}</td><td>${esc(x.vend || "—")}</td><td class="n">${pc(x.w)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="pgin"><button type="button" data-vpg="-1" ${pg ? "" : "disabled"}>‹ Anteriores</button><span>${V.vendas.length ? pg * POR + 1 : 0}–${Math.min(V.vendas.length, pg * POR + POR)} de ${int(V.vendas.length)}</span><button type="button" data-vpg="1" ${pg * POR + POR < V.vendas.length ? "" : "disabled"}>Próximos ›</button></div>
+        <p class="mini">As notas de venda da VJR e o quadro de vendas da planilha de metas podem diferir em alguns meses (ex.: venda lançada como manutenção); os totais em R$ seguem a planilha de metas.</p>${notaPriv}</div></div>`;
+  }
   PAG.empresas.depois = () => {
+    $$("#cBody [data-vpg]").forEach(b => b.addEventListener("click", () => { estado.vjrPg = (estado.vjrPg || 0) + +b.dataset.vpg; const y = window.scrollY; rota(true); window.scrollTo(0, y); }));
+    if (C.vjr) { const n0 = Math.max(C.mesesComDados, 1), EV = C.empresas.VJR, Lb = MES.slice(0, n0);
+      grafico("cvM", { type: "bar", data: { labels: Lb, datasets: [
+        { label: "Serviços técnicos", data: Lb.map((_, i) => EV.SERVICOS[i] - EV.SERVICOS_COM[i]), backgroundColor: COR.SERVICOS, borderRadius: 5, stack: "s" },
+        { label: "Comissões de fornecedores", data: EV.SERVICOS_COM.slice(0, n0), backgroundColor: "#8FA6E8", borderRadius: 5, stack: "s" },
+        { label: "Vendas", data: EV.VENDAS.slice(0, n0), backgroundColor: COR.VENDAS, borderRadius: 5, stack: "s" },
+        { label: "Locações", data: EV.LOCACOES.slice(0, n0), backgroundColor: COR.LOCACOES, borderRadius: 5, stack: "s" }] },
+        options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: brlK } } } } });
+      const sm = a => somaAte(a, n0), com = sm(EV.SERVICOS_COM), vals = [sm(EV.SERVICOS) - com, com, sm(EV.VENDAS), sm(EV.LOCACOES)], tt = soma(vals) || 1;
+      grafico("cvC", { type: "doughnut", data: { labels: ["Serviços técnicos", "Comissões de fornecedores", "Vendas", "Locações"], datasets: [{ data: vals, backgroundColor: [COR.SERVICOS, "#8FA6E8", COR.VENDAS, COR.LOCACOES], borderWidth: 0 }] },
+        options: { cutout: "60%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${pc(c.parsed / tt)})` } } } } }); }
     const n = Math.max(C.mesesComDados, 1), L = MES.slice(0, n), E = C.empresas, ac = a => { let s = 0; return a.slice(0, n).map(v => s += v || 0); };
     grafico("ceM", { type: "bar", data: { labels: L, datasets: [
       { type: "line", label: "Meta da equipe", data: (C.meta || []).slice(0, n), borderColor: COR.META, borderDash: [6, 4], pointRadius: 2, tension: .25 },
@@ -1036,28 +1096,37 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
       <div id="e26"><div class="kgrid">${Array.from({ length: 6 }, (_, i) => `<div class="kc ${i ? "" : "hero"}"><span class="sk" style="width:60%">.</span><b class="sk" style="width:80%;margin-top:8px">.</b></div>`).join("")}</div></div></div>`;
     ref.before(s);
   }
+  /* Máquinas × insumos × serviços: aluguel de máquina vai para MÁQUINAS (valor da planilha de metas);
+     insumo de aluguel vai para INSUMOS pela quantidade (a nota sai sem valor: o valor já está no aluguel). */
+  function cats() {
+    const E = window.OJ_CEN && window.OJ_CEN.empresas, z = MES.map(() => 0), sm = k => E ? E.OUTLETJET[k].map((v, i) => v + E.VJR[k][i]) : z;
+    return { maqVenda: G.mes.map(m => m.maq), maqAlug: sm("LOCACOES"), ins: G.mes.map(m => m.ins), ser: sm("SERVICOS"), insAlug: G.mes.map(m => m.insAlug || 0), insAlugNfs: G.mes.map(m => m.insAlugNfs || 0), temCen: !!E };
+  }
+  window.OJ_CATS = () => G ? cats() : null;
   let feito = false, charts = [];
   function render() {
     const el = $("#e26"); if (!el || !G) return;
     const tot = G.mes.reduce((t, m) => t + m.ins + m.maq, 0), maq = G.mes.reduce((t, m) => t + m.maq, 0), ins = tot - maq, unid = G.mes.reduce((t, m) => t + m.unid, 0), nfs = G.mes.reduce((t, m) => t + m.nfs, 0);
-    const best = G.mes.reduce((b, m, i) => m.ins + m.maq > b.v ? { v: m.ins + m.maq, i } : b, { v: 0, i: -1 }), L = [...G.vend].sort((a, b) => b.pct - a.pct), top = Math.max(L[0] ? L[0].pct : 1, .01);
+    const CT = cats(), S = a => a.reduce((t, x) => t + (x || 0), 0), K = { maqV: S(CT.maqVenda), maqA: S(CT.maqAlug), ser: S(CT.ser), insAlug: S(CT.insAlug) }; K.maq = K.maqV + K.maqA;
+    const tot3 = K.maq + ins + K.ser, mesT = MES.map((_, i) => CT.maqVenda[i] + CT.maqAlug[i] + CT.ins[i] + CT.ser[i]);
+    const best = mesT.reduce((b, v, i) => v > b.v ? { v, i } : b, { v: 0, i: -1 }), L = [...G.vend].sort((a, b) => b.pct - a.pct), top = Math.max(L[0] ? L[0].pct : 1, .01);
     const kc = (ic, a, b, c, hero) => `<div class="kc ${hero ? "hero" : ""}"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`;
     const P = proximos();
     const CEN = window.OJ_CEN, consol = CEN ? CEN.empresas.OUTLETJET.TOTAL.reduce((a, v, i) => a + v + CEN.empresas.VJR.TOTAL[i], 0) : null;
-    el.innerHTML = `<div class="kgrid">${consol != null ? kc("", "Faturamento OutletJet + VJR", brl(consol), `vendas, serviços e locações · <a href="#c/empresas">ver por empresa</a>`, true) : kc("", "Insumos + máquinas com NF-e", brl(tot), "em 2026", true)}${kc("", "Máquinas (venda direta de fornecedores)", brl(maq), "a empresa recebe comissão")}${kc("", "Insumos (NF-e OutletJet)", brl(ins), "notas de venda de insumos")}
-        ${kc("", "Máquinas vendidas", int(unid), "com NF-e emitida")}${kc("", "Total de vendas", int(nfs), "notas fiscais")}${kc("", "Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? brl(best.v) : "")}</div>
-      <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">Máquinas e insumos por mês de emissão da NF-e.</p><div class="cbox"><canvas id="e26m"></canvas></div></div>
-        <div class="pn"><h3>Máquinas × insumos</h3><p class="sub">De onde vem o faturamento de 2026.</p><div class="cbox"><canvas id="e26c"></canvas></div></div></div>
+    el.innerHTML = `<div class="kgrid">${consol != null ? kc("", "Faturamento OutletJet + VJR", brl(consol), `vendas, serviços e locações · <a href="#c/empresas">ver por empresa</a>`, true) : kc("", "Insumos + máquinas com NF-e", brl(tot), "em 2026", true)}${kc("", "Máquinas", brl(K.maq), `venda ${brlK(K.maqV)} + aluguel ${brlK(K.maqA)}`)}${kc("", "Insumos", brl(ins), `+ ${int(K.insAlug)} itens de insumo de aluguel (já no valor do aluguel)`)}
+        ${kc("", "Serviços", brl(K.ser), "manutenções, contratos e instalações")}${kc("", "Máquinas vendidas", int(unid), "com NF-e emitida")}${kc("", "Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? "máquinas + insumos + serviços" : "")}</div>
+      <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">Máquinas (venda e aluguel), insumos e serviços por mês.</p><div class="cbox"><canvas id="e26m"></canvas></div></div>
+        <div class="pn"><h3>Máquinas × insumos × serviços</h3><p class="sub">De onde vem o faturamento de 2026. Aluguel de máquina conta em máquinas; insumo de aluguel já está no valor do aluguel.</p><div class="cbox"><canvas id="e26c"></canvas></div></div></div>
       <div class="g2b" style="grid-template-columns:1fr"><div class="pn"><h3>Ranking de vendas 2026</h3><p class="sub">Participação de cada vendedor no faturamento da empresa (em %).</p>
           <div style="display:grid;gap:12px;margin-top:6px">${L.map((x, i) => `<div style="display:grid;grid-template-columns:28px 34px minmax(0,1fr) minmax(0,1.6fr) 64px;gap:10px;align-items:center"><b style="font-family:Sora;color:var(--accent)">${i + 1}º</b><span class="ava" style="background:${G.cor[x.v]}">${esc(NOME[x.v][0])}</span><b>${esc(NOME[x.v])}</b><div class="bar"><i style="--w:${x.pct / top}"></i></div><b class="num" style="text-align:right">${pc(x.pct)}</b></div>`).join("")}</div></div></div>
       <p style="color:var(--faint);font-size:.8rem;margin-top:12px">Dados de ${new Date(G.geradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. O quanto a empresa está perto da meta do ano aparece no placar e na transmissão (cenas “Faturamento da empresa” e “Ritmo da empresa”).</p>`;
     charts.forEach(c => c.destroy()); charts = [];
     if (typeof Chart !== "undefined") {
       Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      charts.push(new Chart($("#e26m"), { type: "bar", data: { labels: MES, datasets: [{ label: "Máquinas", data: G.mes.map(m => m.maq), backgroundColor: "#ED2393", borderRadius: 6, stack: "a" }, { label: "Insumos", data: G.mes.map(m => m.ins), backgroundColor: "#FF9F43", borderRadius: 6, stack: "a" }] },
+      charts.push(new Chart($("#e26m"), { type: "bar", data: { labels: MES, datasets: [{ label: "Máquinas · venda", data: CT.maqVenda, backgroundColor: "#ED2393", borderRadius: 6, stack: "a" }, { label: "Máquinas · aluguel", data: CT.maqAlug, backgroundColor: "#F59AC6", borderRadius: 6, stack: "a" }, { label: "Insumos", data: CT.ins, backgroundColor: "#FF9F43", borderRadius: 6, stack: "a" }, { label: "Serviços", data: CT.ser, backgroundColor: "#4C7BF4", borderRadius: 6, stack: "a" }] },
         options: { responsive: true, maintainAspectRatio: false, animation: { duration: 700 }, plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: brlK } } } } }));
-      charts.push(new Chart($("#e26c"), { type: "doughnut", data: { labels: ["Máquinas", "Insumos"], datasets: [{ data: [maq, ins], backgroundColor: ["#ED2393", "#FF9F43"], borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${tot ? pc(c.parsed / tot) : "0%"})` } } } } }));
+      charts.push(new Chart($("#e26c"), { type: "doughnut", data: { labels: ["Máquinas (venda + aluguel)", "Insumos", "Serviços"], datasets: [{ data: [K.maq, ins, K.ser], backgroundColor: ["#ED2393", "#FF9F43", "#4C7BF4"], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${tot3 ? pc(c.parsed / tot3) : "0%"})` } } } } }));
     }
     aniv();
     if (!feito) { feito = true; animarAoVer(el); }
@@ -1294,6 +1363,7 @@ function render(){
       <td class="num">${pctA(s.pctAno)}</td><td class="num">${ab ? pp(ab.v - x.v) : (none ? "–" : "Líder")}</td><td class="num">${s.clients.length ? (D.empresa ? s.ativos : pctA(s.cliPct)) : "–"}</td></tr>`; }).join("");
   if (!SEL || !D.sellers.some(s => s.name === SEL)) SEL = D.sellers[0]?.name;
   $("#chips").innerHTML = D.sellers.map(s => `<button type="button" class="chip" data-n="${esc(s.name)}" style="--c:${s.color}" aria-pressed="${s.name===SEL}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join("");
+  renderMesAno();
   renderDuel(); renderCharts(); renderClients(); renderNotes();
   if (document.body.classList.contains("tv")) updTV(); }
 function duelMsg(name){
@@ -1347,14 +1417,21 @@ function cfgPart(dark){ const S = DATA.sellers, none = DATA.team.total === 0, to
     options:{ responsive:true, maintainAspectRatio:false, cutout:"58%", plugins:{ legend:{ position:"right", labels:{ color: dark?"#F8F6F3":"#18140F", font:{size: dark?Math.round(Math.max(15,innerWidth/85)):12, weight:"600"}, usePointStyle:true,
       generateLabels: ch => ch.data.labels.map((l,i) => ({ text: `${l}  ${pctA(ch.data.datasets[0].data[i])}`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: "transparent", fontColor: dark?"#F8F6F3":"#18140F", pointStyle:"circle", index:i })) } },
       tooltip:{ callbacks:{ label: c => ` ${c.label}: ${pctA(c.parsed)}` } } } } }; }
-function cfgCat26(dark){ const d = window.OJ_G, s = a => a.reduce((t, x) => t + x.valor, 0), v = [s(d.maquinas), s(d.insumos)], t = v[0] + v[1] || 1;
-  return { type:"doughnut", data:{ labels:["Máquinas","Insumos"], datasets:[{ data:v, backgroundColor:["#ED2393","#FF9F43"], borderColor:"#0B0A0A", borderWidth:4 }] },
+/* serviços (OutletJet + VJR) mês a mês, da planilha de metas — vem da Central quando disponível */
+function servM26(){ const E = window.OJ_CEN && window.OJ_CEN.empresas; return E ? E.OUTLETJET.SERVICOS.map((v, i) => v + E.VJR.SERVICOS[i]) : null; }
+/* máquinas (venda + aluguel), insumos (venda; insumo de aluguel já está no valor do aluguel) e serviços, mês a mês */
+function cats26(){ const C = window.OJ_CATS && window.OJ_CATS(); if (C) return C; const d = window.OJ_G, m = (a, i) => a.filter(x => +x.data.slice(5, 7) === i + 1).reduce((t, x) => t + x.valor, 0), z = MES.map(() => 0);
+  return { maqVenda: MES.map((_, i) => m(d.maquinas, i)), maqAlug: z, ins: MES.map((_, i) => m(d.insumos, i)), ser: z, insAlug: z, temCen: false }; }
+function cfgCat26(dark){ const c = cats26(), s = a => a.reduce((t, x) => t + (x || 0), 0), v = [s(c.maqVenda) + s(c.maqAlug), s(c.ins)].concat(c.temCen ? [s(c.ser)] : []), t = v.reduce((a, x) => a + x, 0) || 1;
+  return { type:"doughnut", data:{ labels:["Máquinas","Insumos"].concat(c.temCen ? ["Serviços"] : []), datasets:[{ data:v, backgroundColor:["#ED2393","#FF9F43","#4C7BF4"], borderColor:"#0B0A0A", borderWidth:4 }] },
     options:{ responsive:true, maintainAspectRatio:false, cutout:"60%", events:[], plugins:{ legend:{ position:"bottom", labels:{ color:"#F8F6F3", font:{ size:Math.round(Math.max(16, innerWidth / 80)), weight:"600" }, usePointStyle:true,
       generateLabels: ch => ch.data.labels.map((l, i) => ({ text:`${l}  ${pctA(v[i] / t)}`, fillStyle:ch.data.datasets[0].backgroundColor[i], strokeStyle:"transparent", fontColor:"#F8F6F3", pointStyle:"circle", index:i })) } }, tooltip:{ enabled:false } } } }; }
-function cfgM26(dark){ const d = window.OJ_G, o = baseOpts(dark), m = (a, i) => a.filter(x => +x.data.slice(5, 7) === i + 1).reduce((t, x) => t + x.valor, 0);
+function cfgM26(dark){ const c = cats26(), o = baseOpts(dark);
   o.scales.x.stacked = o.scales.y.stacked = true; o.events = []; o.plugins.tooltip = { enabled:false };
   o.scales.y.ticks.callback = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits:1 }) + " mi" : "R$ " + Math.round(v / 1000) + " mil";
-  return { type:"bar", data:{ labels:MES, datasets:[{ label:"Máquinas", data:MES.map((_, i) => m(d.maquinas, i)), backgroundColor:"#ED2393", borderRadius:8 }, { label:"Insumos", data:MES.map((_, i) => m(d.insumos, i)), backgroundColor:"#FF9F43", borderRadius:8 }] }, options:o }; }
+  const ds = [{ label:"Máquinas · venda", data:c.maqVenda, backgroundColor:"#ED2393", borderRadius:8 }].concat(c.temCen ? [{ label:"Máquinas · aluguel", data:c.maqAlug, backgroundColor:"#F59AC6", borderRadius:8 }] : [],
+    [{ label:"Insumos", data:c.ins, backgroundColor:"#FF9F43", borderRadius:8 }], c.temCen ? [{ label:"Serviços", data:c.ser, backgroundColor:"#4C7BF4", borderRadius:8 }] : []);
+  return { type:"bar", data:{ labels:MES, datasets:ds }, options:o }; }
 function cfgEmp(dark){ const T = DATA.team, lim = DATA.ref, o = baseOpts(dark);
   const short = v => "R$ " + (v >= 1e6 ? (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2}) + " mi" : Math.round(v/1000).toLocaleString("pt-BR") + " mil");
   o.scales.y.ticks.callback = v => short(v); o.plugins.tooltip.callbacks.label = c => ` ${c.dataset.label}: ${brl(c.parsed.y)}`;
@@ -1373,6 +1450,29 @@ function drawH2H(){
   if (!hasChart()) return; const a = DATA.sellers.find(s=>s.name===SEL), b = DATA.sellers.find(s=>s.name===RIVAL); if (!a || !b) return;
   chart("cH2H", { type:"bar", data:{ labels:MES, datasets:[{label:a.name, data:a.pctM, backgroundColor:a.color, borderRadius:6},{label:b.name, data:b.pctM, backgroundColor:b.color, borderRadius:6}] }, options: baseOpts(false) });
   nodata("cH2H", DATA.team.total === 0); }
+/* mês atual (ou o escolhido) e ano todo, por vendedor, em % da meta */
+let MA_MES = null;
+function mesAtualIdx(){ if (window.OJ_DEMO && DATA && DATA.ref >= 0) return DATA.ref; // demonstração: usa o mês simulado
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit" }).format(new Date()).split("-").map(Number);
+  return p[0] === ANO() ? p[1] - 1 : (p[0] > ANO() ? 11 : 0); }
+function renderMesAno(){
+  const D = DATA, T = D.team, S = D.sellers, atual = mesAtualIdx(); if (MA_MES == null) MA_MES = atual;
+  const m = MA_MES, sel = $("#maSel"); if (!sel) return;
+  sel.innerHTML = MESX.map((x, i) => `<option value="${i}" ${i === m ? "selected" : ""}>${x}${i === atual ? " (mês atual)" : ""}</option>`).join("");
+  sel.onchange = () => { MA_MES = +sel.value; renderMesAno(); };
+  const linha = (pos, nome, cor, p, extra, team) => `<div class="mr ${team ? "team" : ""}"><span class="p">${pos}</span><span class="n">${cor ? `<span class="dot" style="background:${cor}"></span>` : ""}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nome)}</span>${extra ? `<small>${extra}</small>` : ""}</span>
+    <div class="bar"><i style="width:${Math.min(1.2, p) / 1.2 * 100}%;background:${cor || "var(--text)"}"></i></div><span class="v ${p >= 1 ? "ok" : ""}">${pctA(p)}</span></div>`;
+  const temMes = S.some(s => s.realM[m] > 0);
+  $("#maMesT").textContent = (m === atual ? "Mês atual · " : "Mês · ") + MESX[m];
+  $("#maMesH").textContent = temMes ? "Realizado do mês ÷ meta do mês de cada vendedor." : `A planilha ainda não tem vendas lançadas em ${MESX[m]}. Assim que forem lançadas, o mês se atualiza sozinho.`;
+  const mes = S.map(s => ({ s, p: s.metaM[m] ? s.realM[m] / s.metaM[m] : 0 })).sort((a, b) => b.p - a.p);
+  const tM = T.metaM[m] ? T.realM[m] / T.metaM[m] : 0;
+  $("#maMes").innerHTML = mes.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, x.p >= 1 ? "bateu a meta" : "")).join("") + linha("", "Equipe", "", tM, "", true);
+  const ano = S.map(s => ({ s, p: s.pctAno })).sort((a, b) => b.p - a.p);
+  $("#maAnoT").textContent = "Ano todo · " + ANO();
+  $("#maAnoH").textContent = "Tudo o que foi vendido no ano ÷ meta do ano inteiro (jan a dez). Entre parênteses, o % da meta até " + (D.ref >= 0 ? MESX[D.ref] : "agora") + ".";
+  $("#maAno").innerHTML = ano.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, D.ref >= 0 ? `(${pctA(x.s.pctYTD)} até ${MES[D.ref]})` : "")).join("") + linha("", "Equipe", "", T.pctAno, D.ref >= 0 ? `(${pctA(T.pctYTD)} até ${MES[D.ref]})` : "", true);
+}
 function renderClients(){
   const s = DATA.sellers.find(x => x.name === SEL); $("#cliName").textContent = s.name;
   const top = s.topCli.slice(0, 10);
@@ -1423,7 +1523,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
+const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -1464,17 +1564,25 @@ const SC = {
     return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · NF-e emitidas</span><div class="hl" style="font-size:2.8em">OutletJet em 2026</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(ins + maq, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados com máquinas e insumos</p></div>
       <div class="kpis3" style="grid-template-columns:1fr">${[["Máquinas", cnt(maq, "brl", .6)], ["Insumos", cnt(ins, "brl", .8)], ["Máquinas vendidas", cnt(un, "int", 1)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; },
-  cat2026(){ const E = window.OJ_CEN && window.OJ_CEN.empresas;
-    if (E) { const sm = k => ["OUTLETJET","VJR"].reduce((t, e) => t + E[e][k].reduce((a, x) => a + (x || 0), 0), 0), v = sm("VENDAS"), s = sm("SERVICOS"), l = sm("LOCACOES"), t = v + s + l || 1;
-      return `<div class="split"><div><span class="kicker">Vendas · serviços · locações</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
-        <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh">${[["#ED2393","Vendas",v],["#2446A6","Serviços",s],["#14734A","Locações",l]].map(([c, n, x]) => `<span class="pill" style="font-size:1.4em"><span class="dot" style="background:${c};width:.8em;height:.8em"></span>${n} · ${pctA(x / t)}</span>`).join("")}</div></div>
-        <div class="kpis3" style="grid-template-columns:1fr">${[["Vendas", cnt(v, "brl", .5)], ["Serviços", cnt(s, "brl", .7)], ["Locações", cnt(l, "brl", .9)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; }
-    const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
-    return `<div class="split"><div><span class="kicker">Máquinas × insumos</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
-      <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh"><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#ED2393;width:.8em;height:.8em"></span>Máquinas · ${pctA(maq / t)}</span><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#FF9F43;width:.8em;height:.8em"></span>Insumos · ${pctA(ins / t)}</span></div></div>
+  cat2026(){
+    const d = window.OJ_G; if (!d) return null; const c = cats26(), sm = a => a.reduce((t, x) => t + (x || 0), 0), maq = sm(c.maqVenda) + sm(c.maqAlug), ins = sm(c.ins), ser = sm(c.ser), t = maq + ins + ser || 1;
+    const itens = [["#ED2393", "Máquinas", maq], ["#FF9F43", "Insumos", ins]].concat(c.temCen ? [["#4C7BF4", "Serviços", ser]] : []);
+    return `<div class="split"><div><span class="kicker">Máquinas × insumos${c.temCen ? " × serviços" : ""}</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
+      <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh">${itens.map(([cor, n, v]) => `<span class="pill" style="font-size:1.4em"><span class="dot" style="background:${cor};width:.8em;height:.8em"></span>${n} · ${pctA(v / t)}</span>`).join("")}</div>
+      ${c.temCen ? `<p class="rv muted" style="--d:1.2s;font-size:1.1em;margin-top:2vh">Aluguel de máquina conta em máquinas; insumo de aluguel já vem no valor do aluguel.</p>` : ""}</div>
       <div class="chartbox"><canvas data-chart="cat26"></canvas></div></div>`; },
   mes2026(){ const d = window.OJ_G; if (!d) return null;
-    return `<span class="kicker">Notas fiscais 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">${window.OJ_CEN ? "Máquinas, insumos e serviços" : "Máquinas e insumos"} mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+  mesatual(){ const S = DATA.sellers, m = mesAtualIdx(), T = DATA.team; if (!S.some(s => s.realM[m] > 0)) return null; // sem lançamentos no mês: a cena não entra
+    const L = S.map(s => ({ s, p: s.metaM[m] ? s.realM[m] / s.metaM[m] : 0 })).sort((a, b) => b.p - a.p), top = Math.max(1, L[0].p);
+    return `<span class="kicker">Mês atual · ${MESX[m]}</span><div class="hl" style="font-size:2.6em">Como cada um está indo no mês</div>
+      <div class="rk">${L.map((x, i) => `<div class="rrow ${i === 0 ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.6em minmax(0,1.1fr) minmax(0,1.8fr) 9em"><span class="p">${ord(i + 1)}</span><span class="av" style="background:${x.s.color}">${esc(initials(x.s.name))}</span><span class="nm">${esc(x.s.name)}</span><div class="rbar"><i data-w="${x.p / top * 100}" style="background:${x.s.color}"></i></div><b style="font-size:1.25em">${cnt(x.p, "pct", .4 + i * .18)}</b></div>`).join("")}</div>
+      <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">% da meta de ${MESX[m]} de cada vendedor · equipe: ${pctA(T.metaM[m] ? T.realM[m] / T.metaM[m] : 0)}</p>`; },
+  anotodo(){ const S = DATA.sellers, T = DATA.team; if (DATA.ref < 0) return null;
+    const L = S.map(s => ({ s, p: s.pctAno })).sort((a, b) => b.p - a.p), top = Math.max(1, L[0].p);
+    return `<span class="kicker">Ano todo · ${ANO()}</span><div class="hl" style="font-size:2.6em">Quanto cada um já fez da meta do ano</div>
+      <div class="rk">${L.map((x, i) => `<div class="rrow ${i === 0 ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.6em minmax(0,1.1fr) minmax(0,1.8fr) 9em"><span class="p">${ord(i + 1)}</span><span class="av" style="background:${x.s.color}">${esc(initials(x.s.name))}</span><span class="nm">${esc(x.s.name)}</span><div class="rbar"><i data-w="${x.p / top * 100}" style="background:${x.s.color}"></i></div><b style="font-size:1.25em">${cnt(x.p, "pct", .4 + i * .18)}</b></div>`).join("")}</div>
+      <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">Tudo o que foi vendido no ano ÷ meta do ano inteiro · equipe: ${pctA(T.pctAno)}</p>`; },
   rank2026(){ const d = window.OJ_G; if (!d) return null; const tot = d.insumos.concat(d.maquinas).reduce((t, x) => t + x.valor, 0) || 1;
     const L = d.vendedores.map(v => ({ v, p: d.share ? (d.share[v] || 0) : d.insumos.concat(d.maquinas).filter(x => x.vend === v).reduce((t, x) => t + x.valor, 0) / tot })).sort((a, b) => b.p - a.p), top = Math.max(L[0] ? L[0].p : 1, .01);
     return `<span class="kicker">Ranking de vendas 2026 · participação no faturamento</span><div class="hl" style="font-size:2.6em">Quem mais vendeu em 2026</div>
