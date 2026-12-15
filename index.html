@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arena de Vendas OutletJet — Demonstração</title>
+<title>Arena de Vendas OutletJet</title>
 <meta name="claude:search" content="Painel de competição comercial em tempo real: ranking de vendedores com pódio, quanto falta para ultrapassar o próximo colocado, gráficos de evolução e metas, e modo TV com telas que giram sozinhas. Visual de placar de campeonato com as cores magenta, laranja e amarelo da marca. Também chamado de leaderboard de vendas ou dashboard de metas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -26,6 +26,178 @@ h1,h2,h3{font-family:Sora,'Arial Narrow',sans-serif;font-weight:800;text-transfo
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--g1);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Desempenho: nada de blur/filtros; animações só com opacity e transform (camada de composição) */
+body.gas .top{backdrop-filter:none;background:var(--inv-bg)}
+.bar i{will-change:transform}
+/* ===== Gestão Comercial 2026 — módulo adicionado ao site existente (mesma identidade visual) ===== */
+body.gas .top .brand small::after{content:""}
+.gnav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.gnav a{display:inline-flex;align-items:center;gap:6px;color:var(--inv-muted);text-decoration:none;font-weight:600;font-size:.86rem;padding:8px 10px;border-radius:999px;transition:background .2s,color .2s}
+.gnav a svg{width:16px;height:16px}
+.gnav a:hover{color:var(--inv-text);background:var(--inv-surface)}
+.gnav a[aria-current=page]{color:#18100A;background:var(--grad)}
+body.gas .top .wrap{max-width:1480px}
+@media(max-width:1280px){.gnav a svg{display:none}}
+.syncchip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--inv-border);background:var(--inv-surface);color:var(--inv-muted);font:600 .8rem 'Space Grotesk';cursor:pointer}
+.syncchip:hover{color:var(--inv-text);border-color:var(--g2)}
+.syncchip svg{width:15px;height:15px}.syncchip.busy svg{animation:spin 1s linear infinite;color:var(--g3)}
+.syncchip .dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(31,164,99,.2)}
+.syncchip.err .dot{background:var(--down)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.view{display:none}.view.on{display:block;animation:vIn .45s cubic-bezier(.16,1,.3,1)}
+@keyframes vIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.gas.v-arena #viewArena{display:block}
+#viewArena{display:none}
+.gh{background:var(--inv-bg);color:var(--inv-text);padding:clamp(26px,3.6vw,48px) 0 clamp(70px,7vw,96px);position:relative;overflow:hidden}
+.gh::after{content:"";position:absolute;inset:-40% -10% auto 45%;height:160%;background:radial-gradient(closest-side,rgba(237,35,147,.22),transparent);pointer-events:none}
+.gh .wrap{position:relative;z-index:1}
+.gh h1{font-size:clamp(30px,4.4vw,48px)}
+.gh p.lead{color:var(--inv-muted);margin:10px 0 0;max-width:62ch}
+.eyebrow{font:700 .78rem 'Space Grotesk';letter-spacing:.22em;text-transform:uppercase;color:var(--g3);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:3px;border-radius:3px;background:var(--grad)}
+.gbody{margin-top:clamp(-64px,-5vw,-44px);position:relative;z-index:2;padding-bottom:64px}
+.filters{position:sticky;top:76px;z-index:40;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px}
+.filters label{display:flex;align-items:center;gap:6px;font:600 .8rem 'Plus Jakarta Sans';color:var(--muted)}
+.filters select{min-height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:0 10px;font-weight:600;color:var(--text)}
+.filters .seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;padding:3px;background:var(--surface-2)}
+.filters .seg button{border:0;background:none;min-height:34px;padding:0 12px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+.filters .seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.filters .sp{flex:1}
+.filters .clear{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;min-height:40px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kc{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(24,20,15,.04);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s;position:relative;overflow:hidden}
+.kc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kc .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);margin-bottom:10px}
+.kc .ic svg{width:18px;height:18px}
+.kc span{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
+.kc b{display:block;font:700 clamp(20px,2.1vw,27px)/1.15 'Space Grotesk';font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc small{display:block;color:var(--faint);font-size:.76rem;margin-top:4px}
+.kc.hero{grid-column:span 2;background:var(--inv-surface);color:var(--inv-text);border-color:var(--inv-border)}
+.kc.hero span{color:var(--inv-muted)}.kc.hero small{color:var(--inv-muted)}.kc.hero .ic{background:var(--grad);color:#18100A}
+.kc.hero b{font-size:clamp(30px,3.6vw,44px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sk{display:block;color:transparent!important;background:var(--surface-2);border-radius:8px;animation:pulse 1.1s ease-in-out infinite alternate}
+.kc.hero .sk{background:#2a2423}
+@keyframes pulse{from{opacity:1}to{opacity:.45}}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pn{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(24,20,15,.04)}
+.pn h3{font-size:1rem;display:flex;align-items:center;gap:8px}.pn h3 svg{width:18px;height:18px;color:var(--accent)}
+.pn .sub{color:var(--muted);font-size:.84rem;margin:4px 0 12px}
+.cbox{position:relative;height:300px}.cbox.s{height:250px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th{text-align:left;font:700 .72rem 'Space Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;font-family:'Space Grotesk';font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.click{cursor:pointer;transition:background .15s}.tbl tr.click:hover{background:var(--surface-2)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.who{display:flex;align-items:center;gap:10px;font-weight:700}
+.ava{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 .78rem Sora;color:#fff;flex:none}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--grad);transform-origin:left;transform:scaleX(var(--w,0));transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.tag{display:inline-flex;align-items:center;gap:5px;font:700 .7rem 'Space Grotesk';letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.oj{background:#FDE3F0;color:#A1124E}.tag.vjr{background:#FFF1D6;color:#8A5600}.tag.maq{background:#E6EEFF;color:#2446A6}.tag.ins{background:#E3F6EC;color:#14734A}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFF8E1;border:1px solid #F5E1A4;color:#5B4708;font-size:.86rem;margin-top:14px}
+.note svg{width:18px;height:18px;flex:none;margin-top:2px}
+.note.info{background:var(--surface-2);border-color:var(--border);color:var(--muted)}
+.empty{color:var(--faint);text-align:center;padding:28px 10px;font-size:.9rem}
+.more{margin-top:10px;border:1px solid var(--border);background:var(--surface);border-radius:999px;min-height:40px;padding:0 18px;font-weight:700;cursor:pointer}
+.search{min-height:40px;border-radius:12px;border:1px solid var(--border);padding:0 12px;min-width:220px;background:var(--surface)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vc{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,border-color .25s;text-align:left;width:100%}
+.vc:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--g1) 30%,var(--border))}
+.vc .top2{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.vc .ava{width:46px;height:46px;font-size:1rem}
+.vc h3{font-size:1.05rem}.vc .pt{color:var(--muted);font-size:.8rem}
+.vc dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.vc dt{font-size:.72rem;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.vc dd{margin:0;font:700 1rem 'Space Grotesk';font-variant-numeric:tabular-nums}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--inv-muted);text-decoration:none;font-weight:700;margin-bottom:14px}.back:hover{color:var(--inv-text)}
+/* aniversários */
+.bday{position:relative;overflow:hidden;border-radius:22px;padding:22px 24px;margin-bottom:16px;color:#18100A;background:linear-gradient(120deg,#FFE3F1,#FFE9DC 55%,#FFF6CC);border:1px solid #F7D2E4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bday .cake{width:74px;height:74px;position:relative}
+.bday h2{font-size:clamp(22px,3vw,34px);position:relative}
+.bday p{margin:6px 0 0;color:#5a3a46;position:relative}
+.bday .names{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.upcoming{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.bd{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.bd .day{width:46px;height:50px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;text-align:center;line-height:1;flex:none}
+.bd .day b{font:800 1.2rem Sora;display:block}.bd .day i{font:700 .62rem 'Space Grotesk';font-style:normal;text-transform:uppercase;color:var(--accent)}
+.bd .nm{font-weight:800}.bd .in{color:var(--muted);font-size:.8rem}
+.bd.today{background:var(--inv-surface);color:var(--inv-text);border-color:var(--inv-border)}.bd.today .day{background:var(--grad)}.bd.today .in{color:var(--g3)}
+.countdown{display:flex;gap:10px;margin-top:12px}
+.countdown div{background:var(--inv-surface);border:1px solid var(--inv-border);border-radius:14px;padding:10px 14px;text-align:center;min-width:72px}
+.countdown b{display:block;font:700 1.6rem 'Space Grotesk';color:var(--inv-text);font-variant-numeric:tabular-nums}.countdown span{font-size:.7rem;color:var(--inv-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.bnext{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+/* sincronização */
+.srcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.src{padding:14px 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface)}
+.src b{display:block;font-size:.92rem}.src span{color:var(--muted);font-size:.8rem}.src a{color:var(--accent);font-weight:700;font-size:.8rem}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.8rem}.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--up)}
+.st.erro::before{background:var(--down)}.st.sem::before{background:var(--faint)}
+.mbar{position:fixed;inset:auto 0 0 0;z-index:110;display:none;background:color-mix(in srgb,var(--inv-bg) 96%,transparent);border-top:1px solid var(--inv-border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.mbar a{flex:1;display:grid;justify-items:center;gap:2px;color:var(--inv-muted);text-decoration:none;font:700 .62rem 'Plus Jakarta Sans';padding:6px 0;border-radius:12px}
+.mbar a svg{width:20px;height:20px}.mbar a[aria-current=page]{color:var(--g3)}
+@media(max-width:1000px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g2b{grid-template-columns:1fr}.srcs{grid-template-columns:1fr}}
+@media(max-width:760px){.gnav{display:none}body.gas .mbar{display:flex}body.gas{padding-bottom:70px}.filters{top:60px;border-radius:14px}.filters label{width:calc(50% - 6px)}.filters label select{flex:1;width:100%}
+  .kc.hero{grid-column:1/-1}.kc{padding:14px}.kc b{font-size:17px}.kc.hero b{font-size:30px}.bday{grid-template-columns:1fr;text-align:center;justify-items:center}.cbox{height:250px}.search{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.bday canvas{display:none}}
+
+/* ===== navegação da gestão + animações no estilo da Arena ===== */
+.top .nav a.navg{color:var(--g3)}.top .nav a.navg.on{color:var(--inv-text);border-color:var(--g3)}
+.subnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:22px}
+.subnav a{display:inline-flex;align-items:center;gap:6px;color:var(--inv-muted);text-decoration:none;font-weight:700;font-size:.86rem;padding:8px 12px;border-radius:999px;border:1px solid var(--inv-border);background:var(--inv-surface);transition:color .2s,border-color .2s}
+.subnav a svg{width:15px;height:15px}.subnav a:hover{color:var(--inv-text);border-color:var(--g2)}
+.subnav a[aria-current=page]{background:var(--grad);color:#18100A;border-color:transparent}
+.subnav .syncchip{margin-left:auto}
+.ga{opacity:0;animation:gup .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes gup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;max-width:640px;margin:26px 0 0;min-height:250px}
+.gstep{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:0;animation:gup .8s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d)}
+.gava{width:54px;height:54px;font-size:1.1rem;border:3px solid var(--inv-bg);box-shadow:0 0 0 3px var(--g3)}
+.gwho{font:800 1rem Sora;text-transform:uppercase}.gval{font:700 .95rem 'Space Grotesk';color:var(--inv-muted)}
+.gblock{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:10px;transform-origin:bottom;transform:scaleY(0);animation:grow2 1s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--d) + .15s)}
+.gblock span{font:800 1.6rem Sora;color:rgba(0,0,0,.6);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.p1 .gblock{height:150px;background:linear-gradient(180deg,var(--g3),#F2B705)}.p2 .gblock{height:110px;background:linear-gradient(180deg,#E9ECEF,var(--silver))}.p3 .gblock{height:84px;background:linear-gradient(180deg,#F0B27A,var(--bronze))}
+@keyframes grow2{to{transform:scaleY(1)}}
+.gh .wrap{display:block}
+@media(max-width:760px){.subnav .syncchip{margin-left:0}.gpod{min-height:210px}.p1 .gblock{height:120px}.p2 .gblock{height:90px}.p3 .gblock{height:70px}}
+@media(prefers-reduced-motion:reduce){.ga,.gstep{opacity:1;animation:none}.gblock{transform:none;animation:none}}
+/* ===== MODO TV (Gestão 2026) — tela cheia, uma cena por vez, só opacity/transform ===== */
+#gtv{position:fixed;inset:0;z-index:300;background:#0B0A0A;color:#F8F6F3;display:none;overflow:hidden;font-size:clamp(14px,1.05vw,40px)}
+body.gtv #gtv{display:block}body.gtv{overflow:hidden}
+#gtv .bg{position:absolute;inset:0;background:radial-gradient(60vw 60vh at 85% 0%,rgba(237,35,147,.20),transparent 70%),radial-gradient(50vw 50vh at 0% 100%,rgba(255,107,53,.14),transparent 70%)}
+#gtv header{position:absolute;inset:0 0 auto;height:9vh;display:flex;align-items:center;gap:1.4em;padding:0 4vw;z-index:3}
+#gtv header .brand{font-size:1.3em}#gtv header .brand svg{width:2em;height:1.8em}
+#gtv .clock{margin-left:auto;font:700 1.6em 'Space Grotesk';font-variant-numeric:tabular-nums}
+#gtv .upd{color:#B8B0A9;font:600 .85em 'Space Grotesk'}
+#gtv .prog{position:absolute;left:0;bottom:0;height:.35vh;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
+#gtv .ctl{position:absolute;right:2vw;bottom:2.4vh;z-index:4;display:flex;gap:.5em;opacity:0;transition:opacity .3s}
+#gtv:hover .ctl,#gtv:focus-within .ctl{opacity:1}
+#gtv .ctl button{min-height:2.6em;padding:0 1.1em;border-radius:999px;border:1px solid #342E2C;background:#171414;color:#F8F6F3;font-weight:700;cursor:pointer;font-size:.8em}
+#gtv .sc{position:absolute;inset:11vh 5vw 7vh;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(2vh);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+#gtv .sc.on{opacity:1;transform:none}
+#gtv .k{font:700 1em 'Space Grotesk';letter-spacing:.28em;text-transform:uppercase;color:#FFDB3C;display:flex;align-items:center;gap:.8em}#gtv .k::before{content:"";width:2.6em;height:.2em;background:var(--grad);border-radius:1em}
+#gtv h2{font:800 3.2em/1.03 Sora;text-transform:uppercase;margin:.25em 0 .5em}
+#gtv .big{font:700 6.4em/1 'Space Grotesk';font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gtv .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:4vh}
+#gtv .box{background:#171414;border:1px solid #2A2423;border-radius:1.2em;padding:2.2vh 1.6vw}
+#gtv .box span{display:block;color:#B8B0A9;font-weight:600}#gtv .box b{font:700 2.4em 'Space Grotesk';font-variant-numeric:tabular-nums;white-space:nowrap}
+#gtv .cv{position:relative;height:56vh}
+#gtv .rk{display:grid;gap:1.6vh}
+#gtv .rr{display:grid;grid-template-columns:2.6em 3.2em minmax(0,1fr) minmax(0,1.4fr) 9em;align-items:center;gap:1.2vw;padding:1.3vh 1.2vw;border-radius:1em;background:#171414;border:1px solid #2A2423;font-size:1.25em}
+#gtv .rr .p{font:800 1.3em Sora;color:#FFDB3C}#gtv .rr .nm{font:800 1.05em Sora;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gtv .rr .ava{width:2.4em;height:2.4em;font-size:.9em}
+#gtv .rr .tr{height:1.1vh;border-radius:1em;background:#2A2423;overflow:hidden}#gtv .rr .tr i{display:block;height:100%;width:100%;border-radius:1em;transform-origin:left;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.16,1,.3,1) .3s}
+#gtv .sc.on .rr .tr i{transform:scaleX(var(--w))}
+#gtv .rr b{font:700 1em 'Space Grotesk';text-align:right;font-variant-numeric:tabular-nums}
+#gtv .bdays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw;margin-top:3vh}
+#gtv .bdc{background:#171414;border:1px solid #2A2423;border-radius:1.2em;padding:2.4vh 1.4vw;text-align:center}
+#gtv .bdc b{display:block;font:800 1.5em Sora;text-transform:uppercase}#gtv .bdc span{color:#FFDB3C;font-weight:700}
+#gtv .party{font:800 5.6em/1 Sora;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gtv canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#gtv .sc{transition:none}}
 </style>
 </head>
 <body>
@@ -163,7 +335,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--border);backgro
 </style>
 <section class="band" id="graficos"><div class="wrap">
   <h2>Gráficos da competição</h2>
-  <p class="sub">Tudo em percentual da meta, calculado a partir das abas dos vendedores na planilha Metas Comerciais 2027.</p>
+  <p class="sub">Tudo em percentual da meta, calculado a partir da planilha de metas comerciais do ano.</p>
   <div class="grid">
     <div class="card chart wide"><h3>Evolução (% da meta do ano, acumulado)</h3><p>Quem acelerou e quem ficou para trás mês a mês.</p><div class="fig"><canvas id="cEvol"></canvas></div></div>
     <div class="card chart"><h3>% da meta atingido até o mês</h3><p>O critério do ranking.</p><div class="fig"><canvas id="cTotal"></canvas></div></div>
@@ -200,7 +372,7 @@ footer{background:var(--inv-bg);color:var(--inv-muted);padding:22px 0;font-size:
   <h2 style="font-size:1.1rem;margin-bottom:10px">Sobre os dados</h2>
   <ul id="dataNotes"></ul>
 </div></section>
-<footer><div class="wrap">OutletJet Soluções Industriais · Arena de Vendas · percentuais da planilha Metas Comerciais 2027</div></footer>
+<footer><div class="wrap">OutletJet Soluções Industriais · Arena de Vendas · percentuais da planilha de metas comerciais</div></footer>
 
 <style>
 /* ================= TRANSMISSÃO (MODO TV) ================= */
@@ -364,8 +536,124 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   <div class="act"><button class="btn" value="cancel" type="submit">Fechar</button><button class="btn hot" id="setupSave" value="ok" type="submit">Conectar</button></div>
 </form></dialog>
 
+<script>window.OJ_API = 'https://script.google.com/macros/s/AKfycbxh3o9O-r-OSEXnhUpjoP2Tsh6XIJuS5iXe8CrvnHH0JTSuMVdDg1-AOXstkivYSNXD/exec';</script>
+<script>
+/* ===== Versão pública (GitHub): dados reais vindos da fonte pública do Apps Script =====
+   Só totais da empresa, mês a mês e % por vendedor. A Arena continua igual; aqui só entram a seção
+   "Empresa 2026", os aniversários e os dados das cenas novas da transmissão. */
+(function () {
+  if (!window.OJ_API || window.OJ_DEMO) return;
+  const $ = s => document.querySelector(s);
+  const MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"], MESX = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const brl = v => "R$ " + (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const brlK = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
+  const pc = v => (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  const int = v => Math.round(v || 0).toLocaleString("pt-BR");
+  const NOME = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo", JOUBERT: "Joubert", VLADIMIR: "Vladimir" };
+  const CORK = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo-ES", JOUBERT: "Joubert", VLADIMIR: "Vladimir" };
+
+  /* ---- leitura da fonte pública (uma chamada traz tudo; renovada a cada 5 min) ---- */
+  let api = null, apiT = 0;
+  function dados() {
+    if (!api || Date.now() - apiT > 300000) { apiT = Date.now(); const p = window.__ojFetch(window.OJ_API, { cache: "no-store" }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.erro || "fonte indisponível"); usar(j.g); return j; });
+      api = api ? p.catch(() => api) : p; }
+    return api;
+  }
+  window.__ojFetch = window.fetch.bind(window);
+  /* a Arena pede os dados do ano por aqui (2026 até dezembro; 2027 a partir de janeiro) */
+  window.OJ_ARENA = () => dados().then(j => { if (!j.arena) throw new Error("metas do ano ainda não disponíveis"); return j.arena; });
+  const sm = HTMLDialogElement.prototype.showModal; // o aviso "publicar planilha" não se aplica a esta versão
+  HTMLDialogElement.prototype.showModal = function () { if (this.id === "setup") return; return sm.apply(this, arguments); };
+
+  /* ---- aniversários ---- */
+  const ANIV = [[1,19,"Larissa"],[2,26,"Suenny"],[3,3,"Monica"],[4,15,"Elias"],[6,5,"Nicolas"],[6,11,"Vladimir"],[6,22,"Gustavo"],[7,17,"Robson"],[9,17,"Deisiane"],[11,17,"Joubert"]];
+  function proximos() {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-").map(Number), base = Date.UTC(p[0], p[1] - 1, p[2]);
+    return ANIV.map(([m, d, n]) => { let y = p[0]; if (Date.UTC(y, m - 1, d) < base) y++; return { n, m, d, dias: Math.round((Date.UTC(y, m - 1, d) - base) / 864e5) }; }).sort((a, b) => a.dias - b.dias);
+  }
+  window.OJ_PROX = proximos;
+
+  /* ---- dados de 2026 no formato usado pelas cenas da transmissão ---- */
+  let G = null;
+  function usar(g) {
+    const cores = (typeof CONFIG !== "undefined" && CONFIG.cores) || {}, pad = i => String(i + 1).padStart(2, "0");
+    G = { geradoEm: g.geradoEm, mes: g.mes, vend: g.vend,
+      insumos: g.mes.map((m, i) => ({ data: `2026-${pad(i)}-01`, vend: "", valor: m.ins })),
+      maquinas: g.mes.map((m, i) => ({ data: `2026-${pad(i)}-01`, vend: "", valor: m.maq, unid: m.unid })),
+      vendedores: g.vend.map(x => x.v), share: Object.fromEntries(g.vend.map(x => [x.v, x.pct])), nome: NOME,
+      cor: Object.fromEntries(g.vend.map((x, i) => [x.v, cores[CORK[x.v]] || ["#ED2393","#FF6B35","#2446A6","#14734A"][i]])) };
+    window.OJ_G = G; render();
+  }
+
+  /* ---- seção "Empresa 2026" (estilo da Arena) ---- */
+  function montar() {
+    const nav = $(".top .nav"); if (nav) nav.insertAdjacentHTML("beforeend", `<a href="#empresa2026">Empresa 2026</a>`);
+    const hero = $("section.hero"); const bd = document.createElement("div"); bd.id = "arenaBday"; bd.className = "wrap"; bd.style.cssText = "padding-top:16px;display:none"; hero.before(bd);
+    const ref = $("#graficos") || $("section.notes"); const s = document.createElement("section"); s.className = "band"; s.id = "empresa2026";
+    s.innerHTML = `<div class="wrap"><span class="eyebrow" style="color:var(--accent)">Resultados reais · NF-e emitidas</span><h2 style="font-size:clamp(28px,4vw,44px);margin:8px 0 6px">Empresa em 2026</h2>
+      <p style="color:var(--muted);margin:0 0 18px;max-width:70ch">Total faturado pela OutletJet em 2026 com máquinas e insumos, somando a empresa toda. Por vendedor aparece só a participação em %. Atualiza sozinho a cada hora.</p>
+      <div id="e26"><div class="kgrid">${Array.from({ length: 6 }, (_, i) => `<div class="kc ${i ? "" : "hero"}"><span class="sk" style="width:60%">.</span><b class="sk" style="width:80%;margin-top:8px">.</b></div>`).join("")}</div></div></div>`;
+    ref.before(s);
+  }
+  let feito = false, charts = [];
+  function render() {
+    const el = $("#e26"); if (!el || !G) return;
+    const tot = G.mes.reduce((t, m) => t + m.ins + m.maq, 0), maq = G.mes.reduce((t, m) => t + m.maq, 0), ins = tot - maq, unid = G.mes.reduce((t, m) => t + m.unid, 0), nfs = G.mes.reduce((t, m) => t + m.nfs, 0);
+    const best = G.mes.reduce((b, m, i) => m.ins + m.maq > b.v ? { v: m.ins + m.maq, i } : b, { v: 0, i: -1 }), L = [...G.vend].sort((a, b) => b.pct - a.pct), top = Math.max(L[0] ? L[0].pct : 1, .01);
+    const kc = (ic, a, b, c, hero) => `<div class="kc ${hero ? "hero" : ""}"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`;
+    const P = proximos();
+    el.innerHTML = `<div class="kgrid">${kc("", "Faturamento total da empresa", brl(tot), "máquinas + insumos com NF-e em 2026", true)}${kc("", "Máquinas", brl(maq), tot ? pc(maq / tot) + " do total" : "")}${kc("", "Insumos", brl(ins), tot ? pc(ins / tot) + " do total" : "")}
+        ${kc("", "Máquinas vendidas", int(unid), "com NF-e emitida")}${kc("", "Total de vendas", int(nfs), "notas fiscais")}${kc("", "Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? brl(best.v) : "")}</div>
+      <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">Máquinas e insumos por mês de emissão da NF-e.</p><div class="cbox"><canvas id="e26m"></canvas></div></div>
+        <div class="pn"><h3>Máquinas × insumos</h3><p class="sub">De onde vem o faturamento de 2026.</p><div class="cbox"><canvas id="e26c"></canvas></div></div></div>
+      <div class="g2b"><div class="pn"><h3>Ranking de vendas 2026</h3><p class="sub">Participação de cada vendedor no faturamento da empresa (em %).</p>
+          <div style="display:grid;gap:12px;margin-top:6px">${L.map((x, i) => `<div style="display:grid;grid-template-columns:28px 34px minmax(0,1fr) minmax(0,1.6fr) 64px;gap:10px;align-items:center"><b style="font-family:Sora;color:var(--accent)">${i + 1}º</b><span class="ava" style="background:${G.cor[x.v]}">${esc(NOME[x.v][0])}</span><b>${esc(NOME[x.v])}</b><div class="bar"><i style="--w:${x.pct / top}"></i></div><b class="num" style="text-align:right">${pc(x.pct)}</b></div>`).join("")}</div></div>
+        <div class="pn"><h3>Próximos aniversários</h3><p class="sub">Atualiza sozinho pelo calendário.</p><div class="upcoming">${P.slice(0, 4).map(p => `<div class="bd ${p.dias === 0 ? "today" : ""}"><div class="day"><div><b>${p.d}</b><i>${MES[p.m - 1]}</i></div></div><div><div class="nm">${esc(p.n)}</div><div class="in">${p.dias === 0 ? "Hoje! 🎉" : p.dias === 1 ? "amanhã" : "em " + p.dias + " dias"}</div></div></div>`).join("")}</div></div></div>
+      <p style="color:var(--faint);font-size:.8rem;margin-top:12px">Dados de ${new Date(G.geradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. O quanto a empresa está perto da meta do ano aparece no placar e na transmissão (cenas “Faturamento da empresa” e “Ritmo da empresa”).</p>`;
+    charts.forEach(c => c.destroy()); charts = [];
+    if (typeof Chart !== "undefined") {
+      Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      charts.push(new Chart($("#e26m"), { type: "bar", data: { labels: MES, datasets: [{ label: "Máquinas", data: G.mes.map(m => m.maq), backgroundColor: "#ED2393", borderRadius: 6, stack: "a" }, { label: "Insumos", data: G.mes.map(m => m.ins), backgroundColor: "#FF9F43", borderRadius: 6, stack: "a" }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: { duration: 700 }, plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: brlK } } } } }));
+      charts.push(new Chart($("#e26c"), { type: "doughnut", data: { labels: ["Máquinas", "Insumos"], datasets: [{ data: [maq, ins], backgroundColor: ["#ED2393", "#FF9F43"], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${tot ? pc(c.parsed / tot) : "0%"})` } } } } }));
+    }
+    aniv();
+    if (!feito) { feito = true; animarAoVer(el); }
+  }
+  /* aniversário do dia em destaque no topo */
+  function aniv() {
+    const b = $("#arenaBday"), h = proximos().filter(p => p.dias === 0); if (!b) return;
+    if (!h.length) { b.style.display = "none"; return; }
+    const n = h.map(p => p.n), txt = n.length > 1 ? n.slice(0, -1).join(", ") + " e " + n.slice(-1) : n[0];
+    b.style.display = ""; b.innerHTML = `<div class="bday"><svg class="cake" viewBox="0 0 80 80" aria-hidden="true"><rect x="12" y="40" width="56" height="30" rx="6" fill="#ED2393"/><path d="M12 50c6 5 10 5 14 0s8-5 14 0 8 5 14 0 8-5 14 0" stroke="#FFDB3C" stroke-width="4" fill="none"/><rect x="18" y="28" width="44" height="14" rx="5" fill="#FF6B35"/><rect x="38" y="14" width="4" height="14" rx="2" fill="#18140F"/><path d="M40 4c3 4 4 6 2 9-1 1-3 1-4 0-2-3-1-5 2-9z" fill="#FFDB3C"/></svg><div><span class="eyebrow" style="color:#A1124E">Hoje tem festa</span><h2>Feliz aniversário, <span class="names">${esc(txt)}</span>! 🎂</h2><p>Toda a equipe OutletJet deseja um ano incrível, cheio de conquistas e boas vendas.</p></div><div></div></div>`;
+  }
+  /* animações no estilo da Arena: entram quando a seção aparece na tela (números contando, cartões em sequência, barras crescendo) */
+  function animarAoVer(el) {
+    const ir = () => {
+      el.querySelectorAll(".kc, .pn").forEach((c, i) => { c.classList.add("ga"); c.style.setProperty("--d", Math.min(i * .07, .6) + "s"); });
+      el.querySelectorAll(".bar i").forEach(b => { const w = b.style.getPropertyValue("--w"); b.style.setProperty("--w", 0); requestAnimationFrame(() => requestAnimationFrame(() => b.style.setProperty("--w", w))); });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      el.querySelectorAll(".kc b").forEach((b, i) => contar(b, i * 70));
+    };
+    if (!("IntersectionObserver" in window)) return ir();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); ir(); } }, { threshold: .15 }); io.observe(el);
+  }
+  function contar(el, atraso) {
+    const t = el.textContent, m = t.match(/-?[\d.]+(,\d+)?/); if (!m) return;
+    const alvo = parseFloat(m[0].replace(/\./g, "").replace(",", ".")), dec = m[1] ? m[1].length - 1 : 0; if (!isFinite(alvo) || !alvo) return;
+    const pre = t.slice(0, m.index), pos = t.slice(m.index + m[0].length), fmt = v => pre + v.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + pos;
+    const ini = performance.now() + atraso, dur = 1300; let ult = 0; el.textContent = fmt(0);
+    const f = t2 => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (t2 - ini) / dur)); if (t2 - ult > 33 || k === 1) { el.textContent = fmt(k === 1 ? alvo : alvo * (1 - Math.pow(1 - k, 3))); ult = t2; } if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  const iniciar = () => { montar(); if (G) render(); dados().catch(e => { const el = $("#e26"); if (el) el.innerHTML = `<p style="color:var(--muted)">Não foi possível carregar os dados de 2026 agora (${esc(e.message)}). A página tenta de novo sozinha.</p>`; setTimeout(() => { api = null; dados().catch(() => {}); }, 60000); });
+    setInterval(() => { api = null; dados().catch(() => {}); }, 600000); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>window.OJ_DEMO = true;</script>
 <script>
 {
 /* ======================= CONFIGURAÇÃO ======================= */
@@ -385,6 +673,7 @@ const PFX = window.OJ_DEMO ? "ojdemo_" : "oj_";
 const store = { get(k, d){ try{ const v = localStorage.getItem(PFX+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
                 set(k, v){ try{ localStorage.setItem(PFX+k, JSON.stringify(v)); }catch(e){} } };
 const pct = v => (v*100).toLocaleString("pt-BR",{maximumFractionDigits:1}) + "%";
+const ANO = () => (typeof DATA !== "undefined" && DATA && DATA.ano) || 2027;
 const ord = n => n + "º"; const ordA = n => n + "ª";
 
 /* ======================= LEITURA DA PLANILHA ======================= */
@@ -467,6 +756,10 @@ async function load(){
   $("#status").textContent = "Atualizando…";
   try{
     if (DEMO){ DATA = compute(demoData(DEMO_K)); }
+    else if (window.OJ_ARENA){ // versão pública: dados do ano atual (2026 até dezembro, 2027 a partir de janeiro)
+      const a = await window.OJ_ARENA();
+      DATA = compute({ sellers: a.sellers.map((s, i) => ({ name: s.name, color: CONFIG.cores[s.name] || CONFIG.cores[s.name + "-ES"] || CONFIG.coresExtras[i % CONFIG.coresExtras.length],
+        metaM: s.metaM, realM: s.realM, bonusM: Array(12).fill(0), comM: Array(12).fill(""), clients: [] })), rules: {}, missing: [], empresa: a.empresa, share: a.share, metaShare: a.metaShare, ano: a.ano, fonte: a.fonte }); }
     else {
       const [metasRows, rulesRows] = await Promise.all([getSheet(CONFIG.gids.metas), getSheet(CONFIG.gids.premissas).catch(()=>[])]);
       const metas = parseMetas(metasRows);
@@ -507,6 +800,10 @@ function compute(d){
   T.pctYTD = T.metaYTD ? T.total/T.metaYTD : 0; T.pctAno = T.metaAno ? T.total/T.metaAno : 0;
   T.cli = S.reduce((a,s)=>a+s.clients.length,0); T.ativos = S.reduce((a,s)=>a+s.ativos,0);
   T.realM = MES.map((_,m) => S.reduce((a,s)=>a+s.realM[m],0)); T.metaM = MES.map((_,m) => S.reduce((a,s)=>a+s.metaM[m],0));
+  if (d.empresa){ // totais da empresa em R$ vindos direto da planilha (a fonte pública manda os vendedores só em proporção)
+    T.realM = d.empresa.realM.slice(); T.metaM = d.empresa.metaM.slice();
+    const sm = a => a.reduce((x,y)=>x+y,0); T.total = sm(T.realM); T.metaAno = sm(T.metaM); T.metaYTD = ref < 0 ? 0 : sm(T.metaM.slice(0, ref+1));
+    T.pctYTD = T.metaYTD ? T.total/T.metaYTD : 0; T.pctAno = T.metaAno ? T.total/T.metaAno : 0; }
   const meses = ref + 1; T.media = meses ? T.total / meses : 0; T.proj = T.media * 12; T.falta = Math.max(0, T.metaAno - T.total);
   T.restam = 11 - ref; T.precisa = T.restam > 0 ? T.falta / T.restam : 0;
   T.best = T.realM.reduce((b,v,i) => i <= ref && v > b.v ? {v, i} : b, {v:0, i:-1});
@@ -540,7 +837,8 @@ function podiumHTML(){
     + (none ? `<div class="empty-note">Nenhuma venda lançada ainda: o pódio está em aberto. A primeira venda já define o líder.</div>` : ""); }
 function render(){
   const D = DATA, T = D.team, st = standings(), none = D.ref < 0;
-  $("#heroLead").textContent = none ? "A temporada 2027 ainda não começou: nenhuma venda foi lançada. Assim que entrarem as primeiras vendas, o placar se movimenta sozinho."
+  const ht = $("#heroTitle"); if (ht) ht.textContent = "Placar de vendas " + ANO();
+  $("#heroLead").textContent = none ? "A temporada " + ANO() + " ainda não começou: nenhuma venda foi lançada. Assim que entrarem as primeiras vendas, o placar se movimenta sozinho."
     : `Ranking pelo % da meta atingido até ${MESX[D.ref]}. Quem está na frente e quantos pontos faltam para subir.`;
   $("#kpis").innerHTML = [["Meta da equipe até " + (none ? "agora" : MES[D.ref]), none ? "–" : pctA(T.pctYTD)], ["Meta do ano já atingida", pctA(T.pctAno)],
     ["Vendedores acima de 100%", none ? "–" : Math.round(D.sellers.filter(s => s.pctYTD >= 1).length / D.sellers.length * 100) + "%"], ["Clientes que já compraram", T.cli ? pctA(T.ativos / T.cli) : "–"]]
@@ -558,7 +856,7 @@ function render(){
   if (document.body.classList.contains("tv")) updTV(); }
 function duelMsg(name){
   const st = standings(), me = st.find(x => x.s.name === name), ab = above(st, me), s = me.s;
-  if (DATA.ref < 0) return `${esc(s.name)}, a corrida de 2027 ainda não começou. <em>A primeira venda lançada já coloca você na liderança!</em>`;
+  if (DATA.ref < 0) return `${esc(s.name)}, a corrida de ${ANO()} ainda não começou. <em>A primeira venda lançada já coloca você na liderança!</em>`;
   if (!ab) return `${esc(s.name)}, você está em <em>1º lugar</em> com <em>${pctA(me.v)}</em> da meta!` + (st[1] && st[1].v < me.v ? ` ${esc(st[1].s.name)} está ${ppLong(me.v - st[1].v)} atrás.` : "");
   return `${esc(s.name)}, você está na <em>${ordA(me.rank)} posição</em>. Faltam <em>${ppLong(ab.v - me.v)}</em> para ultrapassar ${esc(ab.s.name)} e conquistar a ${ordA(ab.rank)} posição!`; }
 function renderDuel(){
@@ -602,11 +900,19 @@ function cfgMetas(dark){ const S = DATA.sellers, o = baseOpts(dark); o.indexAxis
     { label:"Atingido", data:S.map(s=>Math.min(1, s.pctAno)), backgroundColor:S.map(s=>s.color), borderRadius:6 },
     { label:"Pendente", data:S.map(s=>Math.max(0, 1 - s.pctAno)), backgroundColor: dark ? "rgba(255,255,255,.14)" : "#E7E2D8", borderRadius:6 },
     { label:"Acima da meta", data:S.map(s=>Math.max(0, s.pctAno - 1)), backgroundColor:"#1FA463", borderRadius:6 } ] }, options:o }; }
-function cfgPart(dark){ const S = DATA.sellers, none = DATA.team.total === 0, tot = S.reduce((a,s)=>a+(none ? s.metaAno : s.total),0) || 1;
-  return { type:"doughnut", data:{ labels:S.map(s=>s.name), datasets:[{ data:S.map(s=> (none ? s.metaAno : s.total) / tot), backgroundColor:S.map(s=>s.color), borderColor: dark?"#0B0A0A":"#fff", borderWidth:3 }] },
+function cfgPart(dark){ const S = DATA.sellers, none = DATA.team.total === 0, tot = S.reduce((a,s)=>a+(none ? s.metaAno : s.total),0) || 1, sh = none ? DATA.metaShare : DATA.share;
+  return { type:"doughnut", data:{ labels:S.map(s=>s.name), datasets:[{ data:S.map(s=> sh ? (sh[s.name] || 0) : (none ? s.metaAno : s.total) / tot), backgroundColor:S.map(s=>s.color), borderColor: dark?"#0B0A0A":"#fff", borderWidth:3 }] },
     options:{ responsive:true, maintainAspectRatio:false, cutout:"58%", plugins:{ legend:{ position:"right", labels:{ color: dark?"#F8F6F3":"#18140F", font:{size: dark?Math.round(Math.max(15,innerWidth/85)):12, weight:"600"}, usePointStyle:true,
       generateLabels: ch => ch.data.labels.map((l,i) => ({ text: `${l}  ${pctA(ch.data.datasets[0].data[i])}`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: "transparent", fontColor: dark?"#F8F6F3":"#18140F", pointStyle:"circle", index:i })) } },
       tooltip:{ callbacks:{ label: c => ` ${c.label}: ${pctA(c.parsed)}` } } } } }; }
+function cfgCat26(dark){ const d = window.OJ_G, s = a => a.reduce((t, x) => t + x.valor, 0), v = [s(d.maquinas), s(d.insumos)], t = v[0] + v[1] || 1;
+  return { type:"doughnut", data:{ labels:["Máquinas","Insumos"], datasets:[{ data:v, backgroundColor:["#ED2393","#FF9F43"], borderColor:"#0B0A0A", borderWidth:4 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:"60%", events:[], plugins:{ legend:{ position:"bottom", labels:{ color:"#F8F6F3", font:{ size:Math.round(Math.max(16, innerWidth / 80)), weight:"600" }, usePointStyle:true,
+      generateLabels: ch => ch.data.labels.map((l, i) => ({ text:`${l}  ${pctA(v[i] / t)}`, fillStyle:ch.data.datasets[0].backgroundColor[i], strokeStyle:"transparent", fontColor:"#F8F6F3", pointStyle:"circle", index:i })) } }, tooltip:{ enabled:false } } } }; }
+function cfgM26(dark){ const d = window.OJ_G, o = baseOpts(dark), m = (a, i) => a.filter(x => +x.data.slice(5, 7) === i + 1).reduce((t, x) => t + x.valor, 0);
+  o.scales.x.stacked = o.scales.y.stacked = true; o.events = []; o.plugins.tooltip = { enabled:false };
+  o.scales.y.ticks.callback = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits:1 }) + " mi" : "R$ " + Math.round(v / 1000) + " mil";
+  return { type:"bar", data:{ labels:MES, datasets:[{ label:"Máquinas", data:MES.map((_, i) => m(d.maquinas, i)), backgroundColor:"#ED2393", borderRadius:8 }, { label:"Insumos", data:MES.map((_, i) => m(d.insumos, i)), backgroundColor:"#FF9F43", borderRadius:8 }] }, options:o }; }
 function cfgEmp(dark){ const T = DATA.team, lim = DATA.ref, o = baseOpts(dark);
   const short = v => "R$ " + (v >= 1e6 ? (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2}) + " mi" : Math.round(v/1000).toLocaleString("pt-BR") + " mil");
   o.scales.y.ticks.callback = v => short(v); o.plugins.tooltip.callbacks.label = c => ` ${c.dataset.label}: ${brl(c.parsed.y)}`;
@@ -637,7 +943,7 @@ function renderClients(){
 function renderNotes(){
   const notes = [
     DEMO ? "<b>Versão de demonstração:</b> as vendas são fictícias, inventadas para mostrar o site funcionando. As metas são as da planilha. Um mês novo é simulado a cada " + cfg().demoStep + " segundos." :
-      "Fonte: planilha <b>Metas Comerciais 2027 – OutletJet VJR</b>, abas Metas 2027, Premissas e uma aba por vendedor. O site relê a planilha sozinho a cada " + cfg().refresh + " minutos.",
+      (DATA.fonte || "Fonte: planilha <b>Metas Comerciais 2027 – OutletJet VJR</b>, abas Metas 2027, Premissas e uma aba por vendedor.") + " O site relê a planilha sozinho a cada " + cfg().refresh + " minutos.",
     "O site mostra <b>só percentuais</b>. O ranking é pelo % da meta atingido até o último mês com vendas, o que deixa a disputa justa entre vendedores com metas de tamanhos diferentes.",
     "<b>p.p.</b> = pontos percentuais. \"Falta p/ subir\" é a diferença de % da meta para o colocado logo acima.",
     "As vendas entram <b>por mês</b> (carteira de clientes de cada vendedor), então as viradas no ranking são medidas mês a mês."];
@@ -675,7 +981,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["lider","Líder do ranking"],["podio","Pódio da equipe"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
+const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -699,9 +1005,33 @@ function growth(){ const r = DATA.ref; if (r < 1) return null;
   const g = DATA.sellers.map(s => ({ s, g: s.pctM[r] - s.pctM[r-1] })).sort((a, b) => b.g - a.g); return g[0] && g[0].g > 0 ? g[0] : null; }
 
 const SC = {
+  /* ---- cenas com dados reais de 2026 (só na versão interna; na versão pública retornam null e não aparecem) ---- */
+  aniversario(){ const P = window.OJ_PROX ? window.OJ_PROX() : null; if (!P) return null; const h = P.filter(p => p.dias === 0);
+    if (h.length){ const nome = h.map(p => p.n).join(" & ");
+      const conf = Array.from({length: 40}, (_, i) => `<i style="left:${(i * 53) % 100}%;background:${["#ED2393","#FF6B35","#FFDB3C","#fff"][i % 4]};animation-delay:${(i % 10) * .3}s;animation-duration:${2.6 + (i % 5) * .5}s"></i>`).join("");
+      return `<div class="confetti">${conf}</div><div class="center" style="display:grid;place-items:center;gap:1.6vh"><div class="rays"></div><span class="kicker rv">Hoje tem festa na OutletJet</span>
+        <div class="giant gt" style="font-size:${gsize(nome.split("").join(" "))}">${spell(nome.toUpperCase().split("").join(" "), .4)}</div>
+        <div class="hl rv" style="--d:1.2s;font-size:3.4em">Feliz aniversário! 🎂</div><p class="rv muted" style="--d:1.6s;font-size:1.5em">Toda a equipe deseja um ano incrível, cheio de conquistas e boas vendas.</p></div>`; }
+    return `<span class="kicker">Equipe OutletJet</span><div class="hl" style="font-size:2.8em">Próximos aniversários</div>
+      <div class="kpis3" style="grid-template-columns:repeat(4,minmax(0,1fr))">${P.slice(0, 4).map((p, i) => `<div class="kb rv" style="--d:${.3 + i * .15}s;text-align:center"><span>${p.d} de ${MESX[p.m - 1].toLowerCase()}</span><b style="font-size:2.2em;display:block">${esc(p.n)}</b><span style="color:#FFDB3C">${p.dias === 1 ? "amanhã" : "em " + p.dias + " dias"}</span></div>`).join("")}</div>`; },
+  fat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), un = d.maquinas.reduce((t, x) => t + x.unid, 0);
+    return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · NF-e emitidas</span><div class="hl" style="font-size:2.8em">OutletJet em 2026</div>
+      <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(ins + maq, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados com máquinas e insumos</p></div>
+      <div class="kpis3" style="grid-template-columns:1fr">${[["Máquinas", cnt(maq, "brl", .6)], ["Insumos", cnt(ins, "brl", .8)], ["Máquinas vendidas", cnt(un, "int", 1)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; },
+  cat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
+    return `<div class="split"><div><span class="kicker">Máquinas × insumos</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
+      <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh"><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#ED2393;width:.8em;height:.8em"></span>Máquinas · ${pctA(maq / t)}</span><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#FF9F43;width:.8em;height:.8em"></span>Insumos · ${pctA(ins / t)}</span></div></div>
+      <div class="chartbox"><canvas data-chart="cat26"></canvas></div></div>`; },
+  mes2026(){ const d = window.OJ_G; if (!d) return null;
+    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+  rank2026(){ const d = window.OJ_G; if (!d) return null; const tot = d.insumos.concat(d.maquinas).reduce((t, x) => t + x.valor, 0) || 1;
+    const L = d.vendedores.map(v => ({ v, p: d.share ? (d.share[v] || 0) : d.insumos.concat(d.maquinas).filter(x => x.vend === v).reduce((t, x) => t + x.valor, 0) / tot })).sort((a, b) => b.p - a.p), top = Math.max(L[0] ? L[0].p : 1, .01);
+    return `<span class="kicker">Ranking de vendas 2026 · participação no faturamento</span><div class="hl" style="font-size:2.6em">Quem mais vendeu em 2026</div>
+      <div class="rk">${L.map((x, i) => `<div class="rrow ${i === 0 ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.6em minmax(0,1.1fr) minmax(0,1.8fr) 9em"><span class="p">${ord(i + 1)}</span><span class="av" style="background:${d.cor[x.v]}">${esc(initials(x.v))}</span><span class="nm">${esc(d.nome ? d.nome[x.v] : x.v)}</span><div class="rbar"><i data-w="${x.p / top * 100}" style="background:${d.cor[x.v]}"></i></div><b style="font-size:1.25em">${cnt(x.p, "pct", .4 + i * .18)}</b></div>`).join("")}</div>
+      <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">% do faturamento total da empresa em 2026 (máquinas + insumos com NF-e)</p>`; },
   empresa(){ const T = DATA.team, none = DATA.ref < 0, bat = T.pctAno >= 1;
     return `<div class="split" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div><span class="kicker">Faturamento da empresa</span>
-      <div class="hl" style="font-size:2.8em">${none ? "OutletJet · temporada 2027" : "OutletJet até " + MESX[DATA.ref]}</div>
+      <div class="hl" style="font-size:2.8em">${none ? "OutletJet · temporada " + ANO() : "OutletJet até " + MESX[DATA.ref]}</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(T.total, "brl", .4, 2400)}</div>
       <p class="rv muted" style="--d:.7s;font-size:1.45em;margin:.7em 0">faturados de <b style="color:#F8F6F3">${brl(T.metaAno)}</b> da meta do ano</p>
       <div class="rv" style="--d:1.1s;display:flex;gap:1em;flex-wrap:wrap"><span class="pill" style="font-size:1.2em">${bat ? "META DO ANO BATIDA!" : "Faltam " + brl(T.falta)}</span>${none ? "" : `<span class="pill" style="font-size:1.2em">${pctA(T.pctYTD)} da meta até ${MES[DATA.ref]}</span>`}</div></div>
@@ -712,19 +1042,19 @@ const SC = {
       <div class="kpis3" style="margin-top:2.4vh">${[["Melhor mês", T.best.i >= 0 ? MES[T.best.i] + " · " + brl(T.best.v) : "–"], ["Meses com meta batida", `${T.batidos} de ${DATA.ref + 1}`], ["Média por mês", brl(T.media)]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.6 + i * .2}s"><span>${a}</span><b style="font-size:2.1em">${b}</b></div>`).join("")}</div>`; },
   empresaRitmo(){ const T = DATA.team, r = DATA.ref; if (r < 0) return null; const fim = r >= 11, pp2 = T.metaAno ? T.proj / T.metaAno : 0, max = Math.max(T.metaAno, T.proj, 1);
-    return `<span class="kicker">Ritmo da empresa</span><div class="hl" style="font-size:2.6em">${fim ? "Como a OutletJet fechou 2027" : pp2 >= 1 ? "Nesse ritmo, a meta do ano vem!" : "Nesse ritmo, onde a OutletJet chega?"}</div>
+    return `<span class="kicker">Ritmo da empresa</span><div class="hl" style="font-size:2.6em">${fim ? "Como a OutletJet fechou " + ANO() : pp2 >= 1 ? "Nesse ritmo, a meta do ano vem!" : "Nesse ritmo, onde a OutletJet chega?"}</div>
       <div class="kpis3">${[["Média faturada por mês", cnt(T.media, "brl", .4)], [fim ? "Faturamento do ano" : "Projeção para o ano", cnt(fim ? T.total : T.proj, "brl", .6)], [fim ? "Resultado" : T.falta ? `Precisa por mês até dez. (${T.restam} ${T.restam > 1 ? "meses" : "mês"})` : "Situação", fim || !T.falta ? (T.pctAno >= 1 ? "Meta batida!" : pctA(T.pctAno) + " da meta") : cnt(T.precisa, "brl", .8)]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.3 + i * .2}s"><span>${a}</span><b style="font-size:2.3em">${b}</b></div>`).join("")}</div>
       <div class="race" style="margin-top:5vh;gap:3vh">${[[fim ? "Faturado" : "Projeção", fim ? T.total : T.proj, "var(--grad)"], ["Meta do ano", T.metaAno, "#FFDB3C"]].map(([n, v, c]) =>
         `<div class="rl" style="grid-template-columns:10em minmax(0,1fr) 12em"><span style="font-family:Sora;text-transform:uppercase">${n}</span><div class="trk"><i data-w="${v / max * 100}" style="background:${c}"></i></div><b>${brl(v)}</b></div>`).join("")}</div>
       <p class="rv muted" style="--d:1.4s;margin-top:3vh;text-align:center">${fim ? "Resultado final do ano." : `Projeção = média de ${MES[0]} a ${MES[r]} × 12 meses. É uma estimativa, não um resultado.`}</p>`; },
   empresaClientes(){ const T = DATA.team; if (!T.total || !T.topCli.length) return null; const top = T.topCli[0].share || 1, soma = T.topCli.reduce((a,c)=>a+c.share,0);
-    return `<span class="kicker">Maiores clientes da empresa</span><div class="hl" style="font-size:2.5em">Quem mais compra da OutletJet em 2027</div>
+    return `<span class="kicker">Maiores clientes da empresa</span><div class="hl" style="font-size:2.5em">Quem mais compra da OutletJet em ${ANO()}</div>
       <div class="race" style="margin-top:3vh;gap:2.2vh">${T.topCli.map((c, i) => `<div class="cli rv" style="--d:${.3 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(c.name)}</span><div class="trk"><i data-w="${c.share / top * 100}" style="background:var(--grad)"></i></div><b style="text-align:right">${cnt(c.share, "pct", .5 + i * .15)}</b></div>`).join("")}</div>
       <div class="rv" style="--d:1.6s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:4vh"><span class="pill" style="font-size:1.2em">Esses ${T.topCli.length} somam ${pctA(soma)} do faturamento</span>${T.cli ? `<span class="pill" style="font-size:1.2em">${pctA(T.ativos / T.cli)} da carteira já comprou</span>` : ""}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:2vh;text-align:center">% = parte do faturamento da empresa no ano</p>`; },
   lider(){ const st = standings(), none = DATA.ref < 0, tops = st.filter(x => x.rank === 1);
-    if (none) return `<div class="center" style="display:grid;place-items:center;gap:2vh"><div class="rays"></div><span class="kicker rv">Temporada 2027</span><div class="hl rv" style="--d:.2s;font-size:4.6em">Quem vai abrir<br>o placar?</div>
+    if (none) return `<div class="center" style="display:grid;place-items:center;gap:2vh"><div class="rays"></div><span class="kicker rv">Temporada ${ANO()}</span><div class="hl rv" style="--d:.2s;font-size:4.6em">Quem vai abrir<br>o placar?</div>
       <div class="rv" style="--d:.6s;display:flex;gap:1.2vw">${DATA.sellers.map(s => `<span class="pill" style="font-size:1.2em"><span class="dot" style="background:${s.color};width:.8em;height:.8em"></span>${esc(s.name)}</span>`).join("")}</div>
       <p class="rv muted" style="--d:1s;font-size:1.3em">Todos com 0% da meta. A primeira venda lançada assume a liderança.</p></div>`;
     if (tops.length > 1) return `<div class="center" style="display:grid;place-items:center;gap:2vh"><div class="rays"></div>${trophy}<span class="kicker">Empate no topo</span><div class="hl" style="font-size:4.4em">${tops.map(x=>esc(x.s.name)).join(" × ")}</div><div class="big-num gt">${cnt(tops[0].v)}</div></div>`;
@@ -746,7 +1076,7 @@ const SC = {
       <div class="race">${[[a, d.me.v], [b, d.ab.v]].map(([s, v]) => `<div class="rl"><span>${esc(s.name)}</span><div class="trk"><i data-w="${v / max * 100}" style="background:${s.color}"></i></div><b>${cnt(v, "pct", .6)}</b></div>`).join("")}</div>
       <div class="callout rv" style="--d:1.6s"><em>${esc(a.name)}</em> está a <em>${cnt(d.gap, "ppl", 1.8)}</em> de ultrapassar ${esc(b.name)}!</div></div>`; },
   ranking(){ const st = standings(), none = DATA.ref < 0, top = Math.max(st[0]?.v || 0, 1);
-    return `<span class="kicker">${none ? "Largada 2027" : "Classificação geral · % da meta até " + MES[DATA.ref]}</span><div class="hl" style="font-size:2.6em">${none ? "Todos largam do zero" : "Ranking de vendas"}</div>
+    return `<span class="kicker">${none ? "Largada " + ANO() : "Classificação geral · % da meta até " + MES[DATA.ref]}</span><div class="hl" style="font-size:2.6em">${none ? "Todos largam do zero" : "Ranking de vendas"}</div>
       <div class="rk">${st.map((x, i) => { const s = x.s, mv = movement(s.name), ab = above(st, x);
         return `<div class="rrow ${x.rank === 1 && !none ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.4em 3.6em minmax(0,1.1fr) minmax(0,1.6fr) 8em 10em"><span class="p">${none ? "–" : ord(x.rank)}</span><span class="chipm ${mv>0?"up":mv<0?"dn":"eq"}">${mv>0?"▲ "+mv:mv<0?"▼ "+(-mv):"="}</span>
           <span class="av" style="background:${s.color}">${esc(initials(s.name))}</span><span class="nm">${esc(s.name)}</span><div class="rbar"><i data-w="${none ? 0 : x.v / top * 100}" style="background:${s.color}"></i></div>
@@ -774,7 +1104,7 @@ const SC = {
     const st = standings(), me = st.find(x => x.s === s), ab = above(st, me), none = DATA.ref < 0;
     return `<div class="split" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div><span class="kicker">Destaque individual</span>
       <div class="giant" style="color:${s.color};font-size:${gsize(s.name)}">${spell(s.name.toUpperCase())}</div>
-      <div class="rv" style="--d:1s;margin-top:2vh"><span class="pill">${none ? "Largada 2027" : ab ? ordA(me.rank) + " posição" : "Líder do ranking"}</span></div>
+      <div class="rv" style="--d:1s;margin-top:2vh"><span class="pill">${none ? "Largada " + ANO() : ab ? ordA(me.rank) + " posição" : "Líder do ranking"}</span></div>
       <p class="rv" style="--d:1.3s;font:700 1.9em/1.25 Sora;margin-top:3vh;text-wrap:balance">${none ? "A primeira venda já coloca no topo do ranking." : ab ? `Faltam <span class="gt">${ppLong(ab.v - me.v)}</span> para passar ${esc(ab.s.name)}` : "Na frente de todo mundo. Agora é segurar a ponta!"}</p></div>
       <div class="kpis3" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[["Meta até o mês", none ? "0%" : cnt(s.pctYTD, "pct", .6)], ["Meta do ano atingida", cnt(s.pctAno, "pct", .8)], ["Clientes que compraram", s.clients.length ? cnt(s.cliPct, "pct", 1) : "–"], ["Melhor mês", s.best.i >= 0 ? MES[s.best.i] + " · " + Math.round(s.best.v * 100) + "%" : "–"], ["Distância do líder", none || !ab ? "–" : pp(st[0].v - me.v)], ["Falta p/ meta do ano", pctA(Math.max(0, 1 - s.pctAno))]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.5 + i * .15}s"><span>${a}</span><b style="font-size:1.9em">${b}</b></div>`).join("")}</div></div>`; }
@@ -820,9 +1150,9 @@ function enter(el){
   countUps(el);
   setTimeout(() => { el.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%"); el.querySelectorAll("[data-l]").forEach(b => b.style.left = b.dataset.l + "%");
     el.querySelectorAll("[data-h]").forEach(b => b.style.height = Math.max(2, b.dataset.h) + "%"); el.querySelectorAll("[data-p]").forEach(g => g.style.setProperty("--p", g.dataset.p)); }, 450);
-  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : cfgEvol(true);
+  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : k === "cat26" ? cfgCat26(true) : k === "m26" ? cfgM26(true) : cfgEvol(true);
     if (k === "evol") c.options.animation = { x:{ type:"number", easing:"linear", duration:180, from:NaN, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 }, y:{ type:"number", easing:"linear", duration:180, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 } };
-    else if (k === "part") c.options.animation = { animateRotate:true, duration:1800 }; else c.options.animation = { duration:1600, easing:"easeOutQuart" };
+    else if (k === "part" || k === "cat26") c.options.animation = { animateRotate:true, duration:1800 }; else c.options.animation = { duration:1600, easing:"easeOutQuart" };
     c.options.plugins.legend.labels.font.size = Math.round(Math.max(16, innerWidth / 80));
     setTimeout(() => { if (el.isConnected) TVS.chart = new Chart(cv, c); }, 500); } }
 function playScene(i){
