@@ -575,7 +575,7 @@ body.cv #central { display: block; }
     const ven = somaAte(C.area("VENDAS"), n), ser = somaAte(C.area("SERVICOS"), n), loc = somaAte(C.area("LOCACOES"), n), forn = C.fornecedores ? somaAte(C.fornecedores, n) : 0;
     const topCli = [...C.clientes].sort((a, b) => b.w - a.w).slice(0, 6).map(c => ({ id: c.id, nome: c.nome, v: c.w }));
     const multi = C.clientes.filter(c => Object.keys(c.a).filter(k => k !== "MAQUINAS").length > 1).length;
-    const V = C.vend, vendNomes = ["Deisiane", "Gustavo", "Joubert", "Vladimir"];
+    const V = C.vend, vendNomes = ["Deisiane", "Gustavo", "Joubert", "Vladimir", "Liliane"];
     return `<span class="eyebrow" style="color:var(--accent)">Central comercial · 2026 · até ${MESX[n - 1] || "—"}</span><h1>Painel geral</h1>
       <p class="lead">OutletJet e VJR juntas: o que vendemos, quanto faturamos em cada área e quanto falta para a meta. Valores oficiais da planilha de metas (relatório mensal), atualizados sozinhos a cada hora.</p>
       <div class="kgrid">${kc("Faturamento OutletJet + VJR", brl(tot), "vendas + serviços + locações, jan a " + (MESX[n - 1] || "—"), true)}${kc("OutletJet", brl(oj), pc(oj / (tot || 1)) + " do total")}${kc("VJR", brl(vj), pc(vj / (tot || 1)) + " do total")}
@@ -828,7 +828,7 @@ body.cv #central { display: block; }
       <div class="pn" style="margin-top:16px"><h3>Todos os clientes</h3>
         <div class="cfil" role="group" aria-label="Filtros" style="margin-top:10px"><label>Buscar<input data-k="q" type="search" value="${esc(st.q || "")}" placeholder="Nome do cliente"></label>
           <label>Área<select data-k="area">${opts(Object.entries(AREA).map(([k, v]) => [k, v[0]]), st.area, "Todas")}</select></label>
-          <label>Vendedor<select data-k="vend">${opts(["Deisiane", "Gustavo", "Joubert", "Vladimir"].map(v => [v, v]), st.vend, "Todos")}</select></label>
+          <label>Vendedor<select data-k="vend">${opts(["Deisiane", "Gustavo", "Joubert", "Vladimir", "Liliane"].map(v => [v, v]), st.vend, "Todos")}</select></label>
           <label>Ordenar por<select data-k="ord">${opts([["w", "Faturamento (%)"], ["n", "Nº de operações"], ["ult", "Última movimentação"], ["nome", "Nome"]], st.ord || "w", "").replace('<option value=""></option>', "")}</select></label>
           <button type="button" data-limpar>Limpar</button></div>
         <div class="tscroll"><table class="tbl"><thead><tr><th>Cliente</th><th>Áreas</th><th class="n">Operações</th><th class="n">% do faturamento</th><th>Última movimentação</th><th>Vendedor</th></tr></thead><tbody>
@@ -1056,8 +1056,8 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   const brlK = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
   const pc = v => (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
   const int = v => Math.round(v || 0).toLocaleString("pt-BR");
-  const NOME = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo", JOUBERT: "Joubert", VLADIMIR: "Vladimir" };
-  const CORK = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo-ES", JOUBERT: "Joubert", VLADIMIR: "Vladimir" };
+  const NOME = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo", JOUBERT: "Joubert", VLADIMIR: "Vladimir", LILIANE: "Liliane" };
+  const CORK = { DEISIANE: "Deisiane", GUSTAVO: "Gustavo-ES", JOUBERT: "Joubert", VLADIMIR: "Vladimir", LILIANE: "Liliane" };
 
   /* ---- leitura da fonte pública (uma chamada traz tudo; renovada a cada 5 min) ---- */
   let api = null, apiT = 0;
@@ -1089,7 +1089,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
       insumos: g.mes.map((m, i) => ({ data: `2026-${pad(i)}-01`, vend: "", valor: m.ins })),
       maquinas: g.mes.map((m, i) => ({ data: `2026-${pad(i)}-01`, vend: "", valor: m.maq, unid: m.unid })),
       vendedores: g.vend.map(x => x.v), share: Object.fromEntries(g.vend.map(x => [x.v, x.pct])), nome: NOME,
-      cor: Object.fromEntries(g.vend.map((x, i) => [x.v, cores[CORK[x.v]] || ["#ED2393","#FF6B35","#2446A6","#14734A"][i]])) };
+      cor: Object.fromEntries(g.vend.map((x, i) => [x.v, cores[CORK[x.v]] || ["#ED2393","#FF6B35","#2446A6","#14734A","#8A6FB0"][i % 5]])) };
     window.OJ_G = G; render();
   }
 
@@ -1178,7 +1178,7 @@ const CONFIG = {
   pubKey: "",            // chave "2PACX-..." do link de "Publicar na Web" (opcional; pode ser colada no site)
   gids: { metas: "1877288208", premissas: "902442724",
           vendedores: { "Deisiane": "1743709628", "Gustavo-ES": "634605341", "Joubert": "1890108386", "Vladimir": "786426435" } },
-  cores: { "Deisiane": "#ED2393", "Gustavo-ES": "#FF6B35", "Joubert": "#E0A800", "Vladimir": "#1E88A8" },
+  cores: { "Deisiane": "#ED2393", "Gustavo-ES": "#FF6B35", "Joubert": "#E0A800", "Vladimir": "#1E88A8", "Liliane": "#7B5CD6" },
   coresExtras: ["#7B5CD6", "#2BB673", "#C0303A", "#105878"]
 };
 const MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
