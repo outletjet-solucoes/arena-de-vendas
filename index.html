@@ -376,6 +376,441 @@ footer{background:var(--inv-bg);color:var(--inv-muted);padding:22px 0;font-size:
   <h2 style="font-size:1.1rem;margin-bottom:10px">Sobre os dados</h2>
   <ul id="dataNotes"></ul>
 </div></section>
+<style>
+/* ===== Central comercial (páginas: painel, empresas, locações, serviços, clientes) ===== */
+body.cv > section:not(#central), body.cv > #arenaBday, body.cv > .alerts { display: none !important; }
+#central { display: none; padding: 26px 0 70px; min-height: 70vh; }
+body.cv #central { display: block; }
+#central .ctabs { position: sticky; top: 64px; z-index: 50; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+#central .ctabs .wrap { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+#central .ctabs a { white-space: nowrap; text-decoration: none; color: var(--muted); font-weight: 700; padding: 9px 14px; border-radius: 999px; font-size: .95rem; transition: background .2s, color .2s; }
+#central .ctabs a:hover { background: var(--surface-2); color: var(--text); }
+#central .ctabs a[aria-current=page] { background: var(--text); color: #fff; }
+#central .ctabs .sp { flex: 1; }
+#central .ctabs .upd { color: var(--faint); font-size: .82rem; white-space: nowrap; }
+#central h1 { font: 800 clamp(28px, 3.6vw, 42px) 'Sora', sans-serif; margin: 6px 0 6px; letter-spacing: -.01em; }
+#central .lead { color: var(--muted); margin: 0 0 20px; max-width: 78ch; }
+#central .cfil { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+#central .cfil label { display: grid; gap: 4px; font: 600 .78rem 'Plus Jakarta Sans'; color: var(--faint); }
+#central .cfil select, #central .cfil input { min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); padding: 0 10px; font-size: .95rem; color: var(--text); max-width: 260px; }
+#central .cfil button { min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 700; padding: 0 14px; cursor: pointer; }
+#central .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+#central .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 1100px) { #central .g3, #central .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { #central .g3, #central .g4 { grid-template-columns: 1fr; } #central .ctabs { top: 0; } }
+#central .emp { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.1fr); gap: 14px; align-items: stretch; }
+#central .emp .op { display: grid; place-items: center; font: 800 2rem 'Sora'; color: var(--faint); }
+@media (max-width: 900px) { #central .emp { grid-template-columns: 1fr; } #central .emp .op { display: none; } }
+#central .ecard { border-radius: 18px; padding: 18px 20px; border: 1px solid var(--border); background: var(--surface); position: relative; overflow: hidden; }
+#central .ecard .lg { height: 34px; margin-bottom: 8px; }
+#central .ecard span { display: block; color: var(--muted); font-weight: 600; font-size: .9rem; }
+#central .ecard b { display: block; font: 800 clamp(22px, 2.4vw, 30px) 'Space Grotesk'; margin-top: 4px; white-space: nowrap; }
+#central .ecard small { color: var(--faint); }
+#central .ecard.tot { background: var(--text); color: #fff; border-color: var(--text); }
+#central .ecard.tot span, #central .ecard.tot small { color: #CFC8BE; }
+#central .ecard .lg-oj, #central .ecard .lg-vjr { display: block; background-position: left center; background-size: contain; background-repeat: no-repeat; filter: invert(1) brightness(.25); }
+#central .ecard.tot .lg-oj, #central .ecard.tot .lg-vjr { filter: none; }
+#central .ecard .lg-oj { width: 92px; } #central .ecard .lg-vjr { width: 52px; }
+#central .rkl { display: grid; gap: 9px; margin: 6px 0 0; padding: 0; list-style: none; }
+#central .rkl li { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(70px, .8fr) 62px; gap: 10px; align-items: center; font-size: .92rem; }
+#central .rkl li .n { font: 700 .85rem 'Space Grotesk'; color: var(--accent); }
+#central .rkl li a, #central .rkl li .nm { color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+#central .rkl li a:hover { text-decoration: underline; }
+#central .rkl li .v { text-align: right; font: 700 .9rem 'Space Grotesk'; }
+#central .rkl .bar { min-width: 0; height: 8px; }
+#central .rkl .bar i { width: calc(var(--w, 0) * 100%); transition: width .8s cubic-bezier(.16, 1, .3, 1); }
+#central .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+#central .tg { font: 700 .7rem 'Plus Jakarta Sans'; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+#central .tg.ins { background: #FFE9DA; color: #A34A00; } #central .tg.ser { background: #E3E9FB; color: #1C3A8F; } #central .tg.loc { background: #DDF5E8; color: #0E6A3B; }
+#central .tg.vjr { background: #ECEAE6; color: #18140F; } #central .tg.maq { background: #FCE4F0; color: #A1124E; }
+#central .tg.ok { background: #DDF5E8; color: #0E6A3B; } #central .tg.off { background: #FDE3E7; color: #B4142F; } #central .tg.warn { background: #FFF2C6; color: #7A5A00; }
+#central .dots { display: flex; gap: 3px; } #central .dots i { width: 9px; height: 9px; border-radius: 3px; background: var(--surface-2); display: block; }
+#central .dots i.ok { background: #14734A; } #central .dots i.emitida { background: #FFB020; } #central .dots i.sem { background: transparent; border: 1px dashed var(--border); }
+#central .tbl td a { color: var(--text); font-weight: 600; text-decoration: none; } #central .tbl td a:hover { text-decoration: underline; }
+#central .tbl tr.click { cursor: pointer; }
+#central .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+#central .tl li { display: grid; grid-template-columns: 96px 130px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .92rem; }
+#central .tl li small { color: var(--faint); display: block; font-size: .76rem; }
+@media (max-width: 700px) { #central .tl li { grid-template-columns: 80px minmax(0, 1fr); } #central .tl li .tlA { display: none; } }
+#central .cta { display: grid; gap: 4px; text-decoration: none; color: inherit; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; background: var(--surface); transition: transform .2s, box-shadow .2s; }
+#central .cta:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(24, 20, 15, .08); }
+#central .cta b { font: 700 1.05rem 'Sora'; } #central .cta span { color: var(--muted); font-size: .9rem; }
+#central .mini { font-size: .82rem; color: var(--faint); margin-top: 10px; }
+#central .pgin { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: .88rem; color: var(--muted); }
+#central .pgin button { min-height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); padding: 0 12px; cursor: pointer; font-weight: 700; }
+#central .pgin button:disabled { opacity: .4; cursor: default; }
+#central .kc span .tg { display: inline-block; }
+#central .ga { animation: gup .55s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { #central .ga { animation: none; } #central .rkl .bar i { transition: none; } }
+</style>
+<section id="central" aria-label="Central comercial">
+  <nav class="ctabs" aria-label="Páginas da central"><div class="wrap">
+    <a href="#c/painel" data-p="painel">Painel geral</a><a href="#c/empresas" data-p="empresas">Faturamento por empresa</a><a href="#c/locacoes" data-p="locacoes">Locações</a><a href="#c/servicos" data-p="servicos">Serviços</a><a href="#c/clientes" data-p="clientes">Clientes</a>
+    <span class="sp"></span><span class="upd" id="cUpd"></span><a href="#placar">← Arena</a>
+  </div></nav>
+  <div class="wrap" id="cBody"><p class="lead">Carregando os dados…</p></div>
+</section>
+<script>
+/* ===== Central comercial (versão pública) =====
+   Totais em R$ só da EMPRESA (OutletJet, VJR e as duas juntas), vindos da planilha de metas › RELATORIO MENSAL 2026.
+   Clientes, técnicos e vendedores aparecem só em % e quantidades. Atualiza sozinho (sincronização a cada hora). */
+(function () {
+  const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+  const MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"], MESX = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const brl = v => "R$ " + (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const brl0 = v => "R$ " + Math.round(v || 0).toLocaleString("pt-BR");
+  const brlK = v => Math.abs(v) >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
+  const pc = v => (isFinite(v) ? v * 100 : 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  const int = v => Math.round(v || 0).toLocaleString("pt-BR");
+  const dataBR = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "—";
+  const soma = a => (a || []).reduce((s, x) => s + (x || 0), 0);
+  const somaAte = (a, n) => soma((a || []).slice(0, n));
+  const COR = { OUTLETJET: "#ED2393", VJR: "#3B3632", VENDAS: "#ED2393", SERVICOS: "#2446A6", LOCACOES: "#14734A", META: "#FFB020" };
+  const AREA = { INSUMOS: ["Insumos", "ins"], VENDAS_VJR: ["Vendas VJR", "vjr"], SERVICOS: ["Serviços", "ser"], LOCACOES: ["Locação", "loc"], MAQUINAS: ["Máquinas (fornecedor)", "maq"] };
+  let C = null, charts = [], pagina = "", estado = { loc: {}, ser: {}, cli: { q: "", area: "", ord: "w", pg: 0 } };
+
+  /* ---------- dados ---------- */
+  function carregar() {
+    if (!window.OJ_DADOS) return;
+    window.OJ_DADOS().then(j => { if (!j.central || j.central.erro) throw new Error(j.central ? j.central.erro : "dados da central ainda não gerados");
+        if (C && C.geradoEm === j.central.geradoEm) return; // nada novo: não redesenha
+        C = j.central; preparar(); window.OJ_C = C; rota(true); })
+      .catch(e => { if (pagina) $("#cBody").innerHTML = `<div class="note info" style="margin-top:20px">Não foi possível carregar a central agora (${esc(e.message)}). A página tenta de novo sozinha.</div>`; setTimeout(carregar, 60000); });
+  }
+  function preparar() {
+    C.mesesComDados = 0;
+    for (let i = 11; i >= 0; i--) if (C.empresas.OUTLETJET.TOTAL[i] || C.empresas.VJR.TOTAL[i]) { C.mesesComDados = i + 1; break; }
+    C.cliPorId = Object.fromEntries(C.clientes.map(c => [c.id, c]));
+    C.consol = C.empresas.OUTLETJET.TOTAL.map((v, i) => v + C.empresas.VJR.TOTAL[i]);
+    C.area = a => C.empresas.OUTLETJET[a].map((v, i) => v + C.empresas.VJR[a][i]);
+  }
+
+  /* ---------- roteamento: #c/pagina[/id] ---------- */
+  function rota(recarga) {
+    const h = decodeURIComponent(location.hash || ""), m = h.match(/^#c\/([a-z]+)(?:\/(.+))?$/);
+    if (!m) { if (document.body.classList.contains("cv")) { document.body.classList.remove("cv"); limpar(); pagina = ""; } return; }
+    const ant = pagina; pagina = m[1];
+    document.body.classList.add("cv");
+    const ativa = pagina === "cliente" ? "clientes" : pagina;
+    $$("#central .ctabs a[data-p]").forEach(a => { if (a.dataset.p === ativa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (!C) { $("#cBody").innerHTML = `<p class="lead" style="margin-top:24px">Carregando os dados da central…</p>`; return; }
+    $("#cUpd").textContent = "Dados de " + new Date(C.geradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    limpar();
+    const f = PAG[pagina] || PAG.painel;
+    $("#cBody").innerHTML = f(m[2]);
+    if (f.depois) f.depois(m[2]);
+    animar();
+    if (!recarga || ant !== pagina) window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+  function limpar() { charts.forEach(c => c.destroy()); charts = []; }
+  function grafico(id, cfg) {
+    const el = document.getElementById(id); if (!el || typeof Chart === "undefined") return;
+    cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: { duration: 600 } }, cfg.options || {});
+    charts.push(new Chart(el, cfg));
+  }
+  function animar() {
+    $$("#cBody .kc, #cBody .pn, #cBody .ecard, #cBody .cta").forEach((c, i) => { c.classList.add("ga"); c.style.setProperty("--d", Math.min(i * .05, .5) + "s"); });
+    $$("#cBody .rkl .bar i").forEach(b => { const w = b.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => b.style.setProperty("--w", w))); });
+  }
+
+  /* ---------- peças de interface ---------- */
+  const kc = (rot, val, sub, hero) => `<div class="kc ${hero ? "hero" : ""}"><span>${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const cliLink = (id, nome) => id ? `<a href="#c/cliente/${encodeURIComponent(id)}">${esc(nome)}</a>` : `<span class="nm">${esc(nome)}</span>`;
+  function rank(lista, fmt, cor) { // lista: [{id,nome,v,max}]
+    if (!lista.length) return `<p class="mini">Nada para mostrar com esses filtros.</p>`;
+    const mx = Math.max(...lista.map(x => x.v), 1e-9);
+    return `<ol class="rkl">${lista.map((x, i) => `<li><span class="n">${i + 1}º</span>${cliLink(x.id, x.nome)}<span class="bar"><i data-w="${x.v / mx}" style="background:${cor || "var(--accent)"};--w:0"></i></span><span class="v">${fmt(x.v)}</span></li>`).join("")}</ol>`;
+  }
+  const tags = a => `<span class="tags">${Object.keys(a).map(k => AREA[k] ? `<span class="tg ${AREA[k][1]}">${AREA[k][0]}</span>` : "").join("")}</span>`;
+  const opts = (lista, sel, todos) => `<option value="">${todos}</option>` + lista.map(v => `<option ${String(v[0]) === String(sel) ? "selected" : ""} value="${esc(v[0])}">${esc(v[1])}</option>`).join("");
+  const mesesOpts = (sel) => MES.map((m, i) => [i + 1, MESX[i]]);
+  function periodoFiltro(st, ate) {
+    return `<label>De<select data-k="de">${opts(mesesOpts(), st.de || 1, "janeiro").replace('<option value="">janeiro</option>', "")}</select></label>
+      <label>Até<select data-k="ate">${opts(mesesOpts(), st.ate || ate, "dezembro").replace('<option value="">dezembro</option>', "")}</select></label>`;
+  }
+  function ligarFiltros(chave) {
+    $$("#cBody .cfil [data-k]").forEach(el => el.addEventListener(el.tagName === "INPUT" ? "input" : "change", () => {
+      estado[chave][el.dataset.k] = el.type === "number" || el.dataset.k === "de" || el.dataset.k === "ate" ? +el.value || "" : el.value; estado[chave].pg = 0; rota(true);
+      const novo = $(`#cBody .cfil [data-k="${el.dataset.k}"]`); if (novo && el.tagName === "INPUT") { novo.focus(); novo.setSelectionRange(novo.value.length, novo.value.length); }
+    }));
+    const lp = $("#cBody .cfil [data-limpar]"); if (lp) lp.addEventListener("click", () => { estado[chave] = chave === "cli" ? { q: "", area: "", ord: "w", pg: 0 } : {}; rota(true); });
+  }
+  const notaPriv = `<p class="mini">Valores em R$ aparecem só para a empresa toda. Clientes, técnicos e vendedores aparecem em % e em quantidade.</p>`;
+
+  /* ================= PÁGINAS ================= */
+  const PAG = {};
+
+  /* ---------- Painel geral ---------- */
+  PAG.painel = () => {
+    const n = C.mesesComDados, oj = somaAte(C.empresas.OUTLETJET.TOTAL, n), vj = somaAte(C.empresas.VJR.TOTAL, n), tot = oj + vj;
+    const meta = C.meta || [], metaAno = soma(meta), metaAte = somaAte(meta, n), real = C.realizadoPlanilha ? somaAte(C.realizadoPlanilha, n) : null;
+    const ven = somaAte(C.area("VENDAS"), n), ser = somaAte(C.area("SERVICOS"), n), loc = somaAte(C.area("LOCACOES"), n), forn = C.fornecedores ? somaAte(C.fornecedores, n) : 0;
+    const topCli = [...C.clientes].sort((a, b) => b.w - a.w).slice(0, 6).map(c => ({ id: c.id, nome: c.nome, v: c.w }));
+    const multi = C.clientes.filter(c => Object.keys(c.a).filter(k => k !== "MAQUINAS").length > 1).length;
+    const V = C.vend, vendNomes = ["Deisiane", "Gustavo", "Joubert", "Vladimir"];
+    return `<span class="eyebrow" style="color:var(--accent)">Central comercial · 2026 · até ${MESX[n - 1] || "—"}</span><h1>Painel geral</h1>
+      <p class="lead">OutletJet e VJR juntas: o que vendemos, quanto faturamos em cada área e quanto falta para a meta. Valores oficiais da planilha de metas (relatório mensal), atualizados sozinhos a cada hora.</p>
+      <div class="kgrid">${kc("Faturamento OutletJet + VJR", brl(tot), "vendas + serviços + locações, jan a " + (MESX[n - 1] || "—"), true)}${kc("OutletJet", brl(oj), pc(oj / (tot || 1)) + " do total")}${kc("VJR", brl(vj), pc(vj / (tot || 1)) + " do total")}
+        ${kc("Meta da equipe até " + (MESX[n - 1] || "—"), real != null && metaAte ? pc(real / metaAte) : "—", real != null ? "realizado " + brlK(real) + " de " + brlK(metaAte) : "")}${kc("Meta do ano", real != null && metaAno ? pc(real / metaAno) : "—", metaAno ? "faltam " + brlK(Math.max(0, metaAno - (real || 0))) : "")}${kc("Clientes no cadastro único", int(C.clientes.length), int(multi) + " compram em mais de uma área")}</div>
+      <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">OutletJet e VJR empilhadas; a linha é a meta mensal da equipe.</p><div class="cbox"><canvas id="cpM"></canvas></div></div>
+        <div class="pn"><h3>De onde vem o faturamento</h3><p class="sub">Vendas, serviços e locações das duas empresas (jan a ${MESX[n - 1] || "—"}).</p><div class="cbox"><canvas id="cpA"></canvas></div></div></div>
+      <div class="g3">
+        <div class="pn"><h3>Áreas</h3><p class="sub">Participação de cada área no total.</p>${[["VENDAS", "Vendas (máquinas e insumos)", ven], ["SERVICOS", "Serviços e manutenções", ser], ["LOCACOES", "Locações", loc]].map(([k, r, v]) => `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-weight:600"><span>${r}</span><span>${brlK(v)}</span></div><div class="bar" style="margin-top:6px"><i style="width:${(v / (tot || 1) * 100).toFixed(1)}%;background:${COR[k]}"></i></div><small style="color:var(--faint)">${pc(v / (tot || 1))} do faturamento</small></div>`).join("")}
+          ${forn ? `<p class="mini">Comissões de fornecedores recebidas (Koretech, Filme, Codeline): ${brl(forn)} — fora do total acima.</p>` : ""}</div>
+        <div class="pn"><h3>Vendedores por área</h3><p class="sub">Participação de cada um no total da área (só %).</p>
+          <div class="tscroll"><table class="tbl"><thead><tr><th>Vendedor</th><th class="n">Vendas</th><th class="n">Serviços</th><th class="n">Locações</th></tr></thead><tbody>
+          ${vendNomes.map(v => `<tr><td><b>${v}</b></td><td class="n">${pc((V.VENDAS || {})[v] || 0)}</td><td class="n">${pc((V.SERVICOS || {})[v] || 0)}</td><td class="n">${pc((V.LOCACOES || {})[v] || 0)}</td></tr>`).join("")}</tbody></table></div>
+          <p class="mini">O placar de metas de cada vendedor está na <a href="#placar">Arena</a>.</p></div>
+        <div class="pn"><h3>Maiores clientes</h3><p class="sub">Participação no faturamento de insumos, vendas VJR e serviços.</p>${rank(topCli, pc)}<p class="mini"><a href="#c/clientes">Ver todos os rankings de clientes →</a></p></div>
+      </div>
+      <div class="g4">
+        <a class="cta" href="#c/empresas"><b>Faturamento por empresa</b><span>OutletJet × VJR, mês a mês, e o consolidado.</span></a>
+        <a class="cta" href="#c/locacoes"><b>Locações</b><span>${int(C.locacoes.resumo.ativos)} contratos ativos · ${int(C.locacoes.resumo.maquinas)} máquinas locadas.</span></a>
+        <a class="cta" href="#c/servicos"><b>Serviços</b><span>${int(C.servicos.registros.length)} serviços técnicos faturados em 2026.</span></a>
+        <a class="cta" href="#c/clientes"><b>Clientes</b><span>Cadastro único com histórico de cada cliente.</span></a>
+      </div>
+      ${C.divergencias ? `<p class="mini">${int(C.divergencias)} pontos de atenção entre as planilhas (somas que não batem, contratos vencidos etc.) foram registrados na planilha auxiliar da sincronização para conferência.</p>` : ""}`;
+  };
+  PAG.painel.depois = () => {
+    const n = C.mesesComDados, L = MES.slice(0, Math.max(n, 1));
+    grafico("cpM", { type: "bar", data: { labels: L, datasets: [
+      { type: "line", label: "Meta da equipe", data: (C.meta || []).slice(0, L.length), borderColor: COR.META, backgroundColor: COR.META, borderDash: [6, 4], pointRadius: 2, tension: .25, order: 0 },
+      { label: "OutletJet", data: C.empresas.OUTLETJET.TOTAL.slice(0, L.length), backgroundColor: COR.OUTLETJET, borderRadius: 5, stack: "s", order: 1 },
+      { label: "VJR", data: C.empresas.VJR.TOTAL.slice(0, L.length), backgroundColor: COR.VJR, borderRadius: 5, stack: "s", order: 1 }] },
+      options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: brlK } } } } });
+    const v = somaAte(C.area("VENDAS"), n), s = somaAte(C.area("SERVICOS"), n), l = somaAte(C.area("LOCACOES"), n), t = v + s + l || 1;
+    grafico("cpA", { type: "doughnut", data: { labels: ["Vendas", "Serviços", "Locações"], datasets: [{ data: [v, s, l], backgroundColor: [COR.VENDAS, COR.SERVICOS, COR.LOCACOES], borderWidth: 0 }] },
+      options: { cutout: "62%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${pc(c.parsed / t)})` } } } } });
+  };
+
+  /* ---------- Faturamento por empresa ---------- */
+  PAG.empresas = () => {
+    const n = C.mesesComDados, E = C.empresas, oj = somaAte(E.OUTLETJET.TOTAL, n), vj = somaAte(E.VJR.TOTAL, n), tot = oj + vj;
+    const linha = (e, a) => somaAte(E[e][a], n);
+    const bloco = (e, nomeLogo) => { const t = somaAte(E[e].TOTAL, n), com = somaAte(E[e].SERVICOS_COM, n);
+      return `<div class="pn"><h3 style="display:flex;align-items:center;gap:10px"><i class="${nomeLogo}" style="display:inline-block;height:26px;width:${nomeLogo === "lg-oj" ? 70 : 40}px;background-position:left center;background-size:contain;background-repeat:no-repeat;filter:invert(1) brightness(.25)"></i>${e === "VJR" ? "VJR Soluções" : "OutletJet Soluções"}</h3>
+        <p class="sub">${brl(t)} em 2026 · ${pc(t / (tot || 1))} do consolidado</p>
+        <div class="tscroll"><table class="tbl"><tbody>
+          <tr><td>Vendas${e === "OUTLETJET" ? " (insumos e máquinas próprias)" : " (máquinas e peças)"}</td><td class="n"><b>${brl(linha(e, "VENDAS"))}</b></td><td class="n">${pc(linha(e, "VENDAS") / (t || 1))}</td></tr>
+          <tr><td>Serviços e manutenções${com ? `<br><small style="color:var(--faint)">inclui ${brl(com)} de comissões de fornecedores lançadas aqui</small>` : ""}</td><td class="n"><b>${brl(linha(e, "SERVICOS"))}</b></td><td class="n">${pc(linha(e, "SERVICOS") / (t || 1))}</td></tr>
+          <tr><td>Locações</td><td class="n"><b>${brl(linha(e, "LOCACOES"))}</b></td><td class="n">${pc(linha(e, "LOCACOES") / (t || 1))}</td></tr>
+          <tr><td><b>Total</b></td><td class="n"><b>${brl(t)}</b></td><td class="n">100%</td></tr></tbody></table></div>
+        <p class="mini">${e === "OUTLETJET" ? `Operações faturadas: ${int(C.clientes.reduce((s, c) => s + ((c.a.INSUMOS || {}).n || 0), 0))} itens de NF-e de insumos e ${int(C.locacoes.resumo.ativos)} contratos de locação ativos.` : `Operações faturadas: ${int(C.servicos.registros.length)} NFS-e de serviço técnico, ${int(C.servicos.outros.comissoes + C.servicos.outros.feiras)} NFS-e de comissões/feiras para fornecedores e ${int(C.clientes.reduce((s, c) => s + ((c.a.VENDAS_VJR || {}).n || 0), 0))} NF-e de venda.`}</p></div>`; };
+    const meta = C.meta || [];
+    return `<span class="eyebrow" style="color:var(--accent)">Faturamento por empresa · 2026</span><h1>OutletJet + VJR</h1>
+      <p class="lead">Quanto cada empresa faturou e o resultado das duas juntas. Cada valor vem do quadro da própria empresa na planilha de metas (vendas, manutenções e aluguéis), sem atribuição por suposição e sem contar a mesma operação duas vezes.</p>
+      <div class="emp">
+        <div class="ecard"><i class="lg-oj lg"></i><span>OutletJet</span><b>${brl(oj)}</b><small>${pc(oj / (tot || 1))} do consolidado</small></div><div class="op">+</div>
+        <div class="ecard"><i class="lg-vjr lg"></i><span>VJR</span><b>${brl(vj)}</b><small>${pc(vj / (tot || 1))} do consolidado</small></div><div class="op">=</div>
+        <div class="ecard tot"><span style="margin-top:8px">Faturamento total consolidado</span><b style="font-size:clamp(24px,2.8vw,34px)">${brl(tot)}</b><small>jan a ${MESX[n - 1] || "—"} de 2026</small></div>
+      </div>
+      <div class="g2" style="margin-top:16px">${bloco("OUTLETJET", "lg-oj")}${bloco("VJR", "lg-vjr")}</div>
+      <div class="g2"><div class="pn"><h3>Comparativo mensal</h3><p class="sub">Barras: faturamento de cada empresa. Linha: meta mensal da equipe (as duas empresas juntas).</p><div class="cbox"><canvas id="ceM"></canvas></div></div>
+        <div class="pn"><h3>Evolução no ano (acumulado)</h3><p class="sub">Soma do faturamento desde janeiro, comparada com a meta acumulada.</p><div class="cbox"><canvas id="ceA"></canvas></div></div></div>
+      <div class="pn" style="margin-top:16px"><h3>Mês a mês</h3><p class="sub">A planilha de metas tem uma meta única para a equipe; a participação de cada empresa é calculada sobre o consolidado.</p>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Mês</th><th class="n">OutletJet</th><th class="n">VJR</th><th class="n">Consolidado</th><th class="n">Part. OutletJet</th><th class="n">Part. VJR</th><th class="n">Meta da equipe</th><th class="n">Consolidado ÷ meta</th></tr></thead><tbody>
+        ${MES.map((m, i) => { const a = E.OUTLETJET.TOTAL[i], b = E.VJR.TOTAL[i], t = a + b; if (i >= Math.max(n, 1) && !t) return ""; return `<tr><td>${MESX[i]}</td><td class="n">${brl(a)}</td><td class="n">${brl(b)}</td><td class="n"><b>${brl(t)}</b></td><td class="n">${t ? pc(a / t) : "—"}</td><td class="n">${t ? pc(b / t) : "—"}</td><td class="n">${meta[i] ? brl(meta[i]) : "—"}</td><td class="n">${meta[i] ? pc(t / meta[i]) : "—"}</td></tr>`; }).join("")}
+        <tr><td><b>Total</b></td><td class="n"><b>${brl(oj)}</b></td><td class="n"><b>${brl(vj)}</b></td><td class="n"><b>${brl(tot)}</b></td><td class="n">${pc(oj / (tot || 1))}</td><td class="n">${pc(vj / (tot || 1))}</td><td class="n">${brl(somaAte(meta, n))}</td><td class="n">${somaAte(meta, n) ? pc(tot / somaAte(meta, n)) : "—"}</td></tr></tbody></table></div>
+        <p class="mini">O % da meta na Arena usa a "soma total para premiações" da planilha (inclui também comissões de fornecedores); aqui a comparação é só com o faturamento das duas empresas. Máquinas vendidas direto pelos fornecedores (a empresa recebe comissão) não entram no faturamento.</p></div>`;
+  };
+  PAG.empresas.depois = () => {
+    const n = Math.max(C.mesesComDados, 1), L = MES.slice(0, n), E = C.empresas, ac = a => { let s = 0; return a.slice(0, n).map(v => s += v || 0); };
+    grafico("ceM", { type: "bar", data: { labels: L, datasets: [
+      { type: "line", label: "Meta da equipe", data: (C.meta || []).slice(0, n), borderColor: COR.META, borderDash: [6, 4], pointRadius: 2, tension: .25 },
+      { label: "OutletJet", data: E.OUTLETJET.TOTAL.slice(0, n), backgroundColor: COR.OUTLETJET, borderRadius: 5 }, { label: "VJR", data: E.VJR.TOTAL.slice(0, n), backgroundColor: COR.VJR, borderRadius: 5 }] },
+      options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: brlK } } } } });
+    grafico("ceA", { type: "line", data: { labels: L, datasets: [
+      { label: "Consolidado", data: ac(C.consol), borderColor: "#18140F", backgroundColor: "rgba(24,20,15,.08)", fill: true, tension: .3, pointRadius: 2 },
+      { label: "OutletJet", data: ac(E.OUTLETJET.TOTAL), borderColor: COR.OUTLETJET, tension: .3, pointRadius: 2 },
+      { label: "VJR", data: ac(E.VJR.TOTAL), borderColor: "#8A8377", tension: .3, pointRadius: 2 },
+      { label: "Meta acumulada", data: ac(C.meta || []), borderColor: COR.META, borderDash: [6, 4], tension: .3, pointRadius: 0 }] },
+      options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: brlK } } } } });
+  };
+
+  /* ---------- Locações ---------- */
+  function contratosFiltrados() {
+    const st = estado.loc;
+    return C.locacoes.contratos.filter(c => (!st.sit || c.sit === st.sit) && (!st.mod || c.mod.includes(st.mod)) && (!st.cli || c.id === st.cli));
+  }
+  PAG.locacoes = () => {
+    const st = estado.loc, n = C.mesesComDados, de = st.de || 1, ate = st.ate || n, R = C.locacoes.resumo;
+    const L = contratosFiltrados(), at = L.filter(c => c.sit === "Ativa"), clientesIds = [...new Set(L.map(c => c.id))];
+    const fat = soma(C.area("LOCACOES").slice(de - 1, ate)), filtrado = st.sit || st.mod || st.cli;
+    const modelos = {}; at.forEach(c => c.mod.forEach(m => { const x = modelos[m] || (modelos[m] = { cli: new Set(), ct: 0 }); x.cli.add(c.id); x.ct++; }));
+    const modLista = Object.entries(modelos).map(([m, x]) => ({ nome: m, v: x.cli.size, ct: x.ct })).sort((a, b) => b.v - a.v);
+    const porCli = {}; at.forEach(c => { const x = porCli[c.id] || (porCli[c.id] = { id: c.id, nome: (C.cliPorId[c.id] || {}).nome || c.cli, w: 0, maq: 0 }); x.w += c.w; x.maq += c.qtd; });
+    const rkW = Object.values(porCli).sort((a, b) => b.w - a.w).slice(0, 10).map(x => ({ id: x.id, nome: x.nome, v: x.w }));
+    const rkM = Object.values(porCli).sort((a, b) => b.maq - a.maq).slice(0, 10).map(x => ({ id: x.id, nome: x.nome, v: x.maq }));
+    const todosMod = [...new Set(C.locacoes.contratos.flatMap(c => c.mod))].sort();
+    const cliOpts = [...new Map(C.locacoes.contratos.map(c => [c.id, (C.cliPorId[c.id] || {}).nome || c.cli])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const meta = C.meta || [], metaP = soma(meta.slice(de - 1, ate));
+    return `<span class="eyebrow" style="color:var(--accent)">Locações · 2026</span><h1>Locações</h1>
+      <p class="lead">Contratos de locação de máquinas: quem aluga, quais equipamentos, situação de cada contrato e quanto as locações faturaram. Faturamento mensal da planilha de metas; contratos e equipamentos da planilha de produtos de aluguel.</p>
+      <div class="cfil" role="group" aria-label="Filtros">${periodoFiltro(st, n)}
+        <label>Cliente<select data-k="cli">${opts(cliOpts, st.cli, "Todos")}</select></label>
+        <label>Equipamento<select data-k="mod">${opts(todosMod.map(m => [m, m]), st.mod, "Todos")}</select></label>
+        <label>Situação<select data-k="sit">${opts([["Ativa", "Ativas"], ["Encerrada", "Encerradas"]], st.sit, "Todas")}</select></label>
+        <button type="button" data-limpar>Limpar</button></div>
+      <div class="kgrid">${kc("Faturamento de locações", brl(fat), `${MESX[de - 1]} a ${MESX[ate - 1]} · empresa toda (OutletJet + VJR)`, true)}${kc("Contratos ativos", int(at.length), filtrado ? "com os filtros" : int(R.encerrados) + " encerrados")}
+        ${kc("Máquinas locadas", int(soma(at.map(c => c.qtd))), "em contratos ativos")}${kc("Clientes atendidos", int(new Set(at.map(c => c.id)).size), int(clientesIds.length) + " com histórico")}
+        ${kc("Valor mensal contratado", filtrado ? pc(soma(at.map(c => c.w))) : brl(R.mensal), filtrado ? "do total mensal (só %, com filtro)" : "soma dos contratos ativos")}${kc("Ticket médio mensal", filtrado ? "—" : brl(R.ticket), filtrado ? "só para a empresa toda" : "por contrato ativo")}</div>
+      <div class="g2"><div class="pn"><h3>Locações por mês</h3><p class="sub">Faturamento de locações (OutletJet e VJR) e quanto ele representa da meta mensal da equipe.</p><div class="cbox"><canvas id="clM"></canvas></div>
+          <p class="mini">No período, as locações somam ${metaP ? pc(fat / metaP) : "—"} da meta da equipe e ${pc(fat / (soma(C.consol.slice(de - 1, ate)) || 1))} do faturamento consolidado.</p></div>
+        <div class="pn"><h3>Equipamentos mais locados</h3><p class="sub">Modelos nos contratos ativos (nº de clientes com o modelo).</p>${rank(modLista.slice(0, 8).map(x => ({ id: "", nome: x.nome, v: x.v })), v => int(v) + " cli.", COR.LOCACOES)}</div></div>
+      <div class="g2"><div class="pn"><h3>Ranking de clientes · valor do contrato</h3><p class="sub">% do valor mensal contratado (contratos ativos).</p>${rank(rkW, pc, COR.LOCACOES)}</div>
+        <div class="pn"><h3>Ranking de clientes · máquinas</h3><p class="sub">Máquinas locadas por cliente.</p>${rank(rkM, v => int(v), COR.LOCACOES)}</div></div>
+      <div class="pn" style="margin-top:16px"><h3>Histórico de contratos</h3><p class="sub">Cada linha é um contrato da planilha. Faturas jan–out: <span class="tg ok">verde</span> paga/ok, <span class="tg warn">amarelo</span> emitida, tracejado sem cobrança.</p>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Cliente</th><th>Situação</th><th class="n">Máquinas</th><th>Equipamentos</th><th>Período</th><th class="n">Venc.</th><th class="n">% do mensal</th><th>Faturas</th></tr></thead><tbody>
+        ${L.sort((a, b) => (a.sit > b.sit ? 1 : a.sit < b.sit ? -1 : b.w - a.w)).map(c => `<tr><td>${cliLink(c.id, (C.cliPorId[c.id] || {}).nome || c.cli)}${c.emp === "VJR" ? ' <span class="tg vjr">VJR</span>' : ""}</td>
+          <td>${c.sit === "Ativa" ? `<span class="tg ok">Ativa</span>${c.vig === false ? ' <span class="tg warn" title="O período na ficha do cliente já terminou">período vencido</span>' : ""}` : `<span class="tg off">Encerrada${c.enc ? " em " + c.enc : ""}</span>`}</td>
+          <td class="n">${int(c.qtd)}</td><td>${esc(c.mod.join(", ") || "—")}</td><td>${c.ini ? dataBR(c.ini) + " a " + dataBR(c.fim) : "—"}</td><td class="n">${c.venc ? "dia " + c.venc : "—"}</td><td class="n">${c.w ? pc(c.w) : "—"}</td>
+          <td><span class="dots">${(c.meses || []).map((s, i) => `<i class="${s}" title="${MESX[i]}: ${s === "ok" ? "ok" : s === "emitida" ? "fatura emitida" : s === "sem" ? "sem cobrança" : "sem registro"}"></i>`).join("")}</span></td></tr>`).join("") || `<tr><td colspan="8" class="empty">Nenhum contrato com esses filtros.</td></tr>`}</tbody></table></div>
+        <p class="mini">A planilha de aluguéis registra o valor mensal de cada contrato; o faturamento mês a mês por cliente não é lançado nela, por isso o ranking usa o valor do contrato.</p>${notaPriv}</div>`;
+  };
+  PAG.locacoes.depois = () => {
+    ligarFiltros("loc");
+    const n = Math.max(C.mesesComDados, 1), de = estado.loc.de || 1, ate = estado.loc.ate || n, L = MES.slice(de - 1, ate), E = C.empresas, meta = C.meta || [];
+    grafico("clM", { type: "bar", data: { labels: L, datasets: [
+      { label: "OutletJet", data: E.OUTLETJET.LOCACOES.slice(de - 1, ate), backgroundColor: COR.LOCACOES, borderRadius: 5, stack: "s" },
+      { label: "VJR", data: E.VJR.LOCACOES.slice(de - 1, ate), backgroundColor: COR.VJR, borderRadius: 5, stack: "s" },
+      { type: "line", label: "% da meta do mês", data: L.map((_, i) => meta[de - 1 + i] ? C.area("LOCACOES")[de - 1 + i] / meta[de - 1 + i] * 100 : null), borderColor: COR.META, yAxisID: "p", tension: .3, pointRadius: 2 }] },
+      options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => c.dataset.yAxisID === "p" ? ` ${c.dataset.label}: ${c.parsed.y.toFixed(1).replace(".", ",")}%` : ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: brlK } }, p: { position: "right", beginAtZero: true, grid: { display: false }, ticks: { callback: v => v + "%" } } } } });
+  };
+
+  /* ---------- Serviços ---------- */
+  function servFiltrados() {
+    const st = estado.ser, n = C.mesesComDados, de = st.de || 1, ate = st.ate || 12;
+    return C.servicos.registros.filter(x => { const m = +x.d.slice(5, 7); return m >= de && m <= ate && (!st.tec || (x.tec || "Não informado") === st.tec) && (!st.cat || x.cat === st.cat) && (!st.cli || x.id === st.cli) && (!st.vend || x.vend === st.vend); });
+  }
+  PAG.servicos = () => {
+    const st = estado.ser, n = C.mesesComDados, de = st.de || 1, ate = st.ate || n, S = servFiltrados(), filtrado = st.tec || st.cat || st.cli || st.vend;
+    const fat = soma(C.area("SERVICOS").slice(de - 1, ate)), com = soma(C.empresas.VJR.SERVICOS_COM.slice(de - 1, ate)) + soma(C.empresas.OUTLETJET.SERVICOS_COM.slice(de - 1, ate));
+    const wS = soma(S.map(x => x.w)), all = C.servicos.registros, todos = soma(all.filter(x => { const m = +x.d.slice(5, 7); return m >= de && m <= ate; }).map(x => x.w)) || 1;
+    const grp = (k, lista) => { const g = {}; lista.forEach(x => { const c = x[k] || "Não informado"; const y = g[c] || (g[c] = { nome: c, n: 0, w: 0, cli: new Set() }); y.n++; y.w += x.w; y.cli.add(x.id); }); return Object.values(g); };
+    const cats = grp("cat", S).sort((a, b) => b.n - a.n), tecs = grp("tec", S).sort((a, b) => b.n - a.n), vends = grp("vend", S).filter(x => x.nome !== "Não informado").sort((a, b) => b.w - a.w);
+    const porCli = {}; S.forEach(x => { const y = porCli[x.id] || (porCli[x.id] = { id: x.id, nome: (C.cliPorId[x.id] || {}).nome || x.cli, n: 0, w: 0 }); y.n++; y.w += x.w; });
+    const pcli = Object.values(porCli), clientesOpts = [...new Map(all.map(x => [x.id, (C.cliPorId[x.id] || {}).nome || x.cli])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const tecOpts = [...new Set(all.map(x => x.tec || "Não informado"))].sort(), catOpts = [...new Set(all.map(x => x.cat))].sort(), vendOpts = [...new Set(all.map(x => x.vend).filter(Boolean))].sort();
+    const meta = C.meta || [], metaP = soma(meta.slice(de - 1, ate)), hist = [...S].sort((a, b) => b.d.localeCompare(a.d)), pg = estado.ser.pg || 0, POR = 25;
+    return `<span class="eyebrow" style="color:var(--accent)">Serviços · 2026</span><h1>Serviços</h1>
+      <p class="lead">Manutenções, contratos de manutenção, instalações e visitas técnicas. Faturamento mensal da planilha de metas; cada serviço vem das notas de serviço (NFS-e) da VJR.</p>
+      <div class="cfil" role="group" aria-label="Filtros">${periodoFiltro(st, n)}
+        <label>Tipo<select data-k="cat">${opts(catOpts.map(c => [c, c]), st.cat, "Todos")}</select></label>
+        <label>Técnico<select data-k="tec">${opts(tecOpts.map(c => [c, c]), st.tec, "Todos")}</select></label>
+        <label>Vendedor<select data-k="vend">${opts(vendOpts.map(c => [c, c]), st.vend, "Todos")}</select></label>
+        <label>Cliente<select data-k="cli">${opts(clientesOpts, st.cli, "Todos")}</select></label>
+        <button type="button" data-limpar>Limpar</button></div>
+      <div class="kgrid">${kc("Faturamento de serviços", brl(fat), `${MESX[de - 1]} a ${MESX[ate - 1]} · empresa toda (OutletJet + VJR)`, true)}${kc("Serviços realizados", int(S.length), filtrado ? "com os filtros" : "NFS-e de serviço técnico")}
+        ${kc("Clientes atendidos", int(new Set(S.map(x => x.id)).size), "")}${kc("Ticket médio", filtrado ? "—" : brl((fat - com) / (S.length || 1)), filtrado ? "só para a empresa toda" : "serviços técnicos ÷ quantidade")}
+        ${kc(filtrado ? "Parte do faturamento" : "Concluídos", filtrado ? pc(wS / todos) : int(S.length), filtrado ? "dos serviços técnicos do período" : "todos com NFS-e emitida")}${kc("Pendentes", "—", "a planilha de serviços não registra pendências")}</div>
+      <div class="g2"><div class="pn"><h3>Serviços por mês</h3><p class="sub">Barras: quantidade de serviços. Linha: faturamento de serviços da empresa.</p><div class="cbox"><canvas id="csM"></canvas></div>
+          <p class="mini">No período, serviços somam ${metaP ? pc(fat / metaP) : "—"} da meta da equipe. ${com ? `Do faturamento de serviços, ${brl(com)} são comissões de fornecedores lançadas como manutenção na planilha de metas.` : ""}</p></div>
+        <div class="pn"><h3>Tipos de serviço mais realizados</h3><p class="sub">Quantidade de cada tipo (classificado pela descrição da nota).</p><div class="cbox"><canvas id="csT"></canvas></div></div></div>
+      <div class="g3"><div class="pn"><h3>Serviços com maior faturamento</h3><p class="sub">% do faturamento de serviços por tipo.</p>${rank([...cats].sort((a, b) => b.w - a.w).map(x => ({ id: "", nome: x.nome, v: x.w / (wS || 1) })), pc, COR.SERVICOS)}</div>
+        <div class="pn"><h3>Clientes que mais contrataram</h3><p class="sub">Quantidade de serviços.</p>${rank(pcli.sort((a, b) => b.n - a.n).slice(0, 8).map(x => ({ id: x.id, nome: x.nome, v: x.n })), v => int(v), COR.SERVICOS)}</div>
+        <div class="pn"><h3>Clientes que mais gastaram</h3><p class="sub">% do faturamento de serviços.</p>${rank(pcli.sort((a, b) => b.w - a.w).slice(0, 8).map(x => ({ id: x.id, nome: x.nome, v: x.w / (wS || 1) })), pc, COR.SERVICOS)}</div></div>
+      <div class="g2"><div class="pn"><h3>Desempenho dos técnicos</h3><p class="sub">Quem executou os serviços (coluna TÉCNICO da planilha).</p><div class="tscroll"><table class="tbl"><thead><tr><th>Técnico</th><th class="n">Serviços</th><th class="n">Clientes</th><th class="n">% do faturamento</th></tr></thead><tbody>
+          ${tecs.map(x => `<tr><td><b>${esc(x.nome === "Não informado" ? "Não informado" : x.nome.charAt(0) + x.nome.slice(1).toLowerCase())}</b></td><td class="n">${int(x.n)}</td><td class="n">${int(x.cli.size)}</td><td class="n">${pc(x.w / (wS || 1))}</td></tr>`).join("")}</tbody></table></div></div>
+        <div class="pn"><h3>Vendedores responsáveis</h3><p class="sub">Vendedor ligado a cada serviço (só %).</p>${rank(vends.map(x => ({ id: "", nome: x.nome, v: x.w / (wS || 1) })), pc, COR.SERVICOS)}</div></div>
+      <div class="pn" style="margin-top:16px"><h3>Histórico de serviços</h3><p class="sub">${int(hist.length)} serviços, do mais recente ao mais antigo.</p>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Técnico</th><th>Vendedor</th></tr></thead><tbody>
+        ${hist.slice(pg * POR, pg * POR + POR).map(x => `<tr><td>${dataBR(x.d)}</td><td>${cliLink(x.id, (C.cliPorId[x.id] || {}).nome || x.cli)}</td><td>${esc(x.cat)}</td><td>${esc(x.tec || "—")}</td><td>${esc(x.vend || "—")}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Nenhum serviço com esses filtros.</td></tr>`}</tbody></table></div>
+        <div class="pgin"><button type="button" data-pg="-1" ${pg ? "" : "disabled"}>‹ Anteriores</button><span>${hist.length ? pg * POR + 1 : 0}–${Math.min(hist.length, pg * POR + POR)} de ${int(hist.length)}</span><button type="button" data-pg="1" ${pg * POR + POR < hist.length ? "" : "disabled"}>Próximos ›</button></div>
+        <p class="mini">Notas de comissão (${int(C.servicos.outros.comissoes)}) e de feiras (${int(C.servicos.outros.feiras)}) cobradas de fornecedores não contam como serviço técnico.</p>${notaPriv}</div>`;
+  };
+  PAG.servicos.depois = () => {
+    ligarFiltros("ser");
+    $$("#cBody [data-pg]").forEach(b => b.addEventListener("click", () => { estado.ser.pg = (estado.ser.pg || 0) + +b.dataset.pg; rota(true); }));
+    const n = Math.max(C.mesesComDados, 1), de = estado.ser.de || 1, ate = estado.ser.ate || n, S = servFiltrados(), L = MES.slice(de - 1, ate);
+    const qtd = L.map((_, i) => S.filter(x => +x.d.slice(5, 7) === de + i).length);
+    grafico("csM", { type: "bar", data: { labels: L, datasets: [
+      { label: "Serviços (qtd.)", data: qtd, backgroundColor: COR.SERVICOS, borderRadius: 5, yAxisID: "q" },
+      { type: "line", label: "Faturamento de serviços", data: C.area("SERVICOS").slice(de - 1, ate), borderColor: COR.META, tension: .3, pointRadius: 2, yAxisID: "r" }] },
+      options: { plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => c.dataset.yAxisID === "r" ? ` ${c.dataset.label}: ${brl(c.parsed.y)}` : ` ${c.parsed.y} serviços` } } },
+        scales: { x: { grid: { display: false } }, q: { beginAtZero: true, position: "left", ticks: { precision: 0 } }, r: { beginAtZero: true, position: "right", grid: { display: false }, ticks: { callback: brlK } } } } });
+    const g = {}; S.forEach(x => g[x.cat] = (g[x.cat] || 0) + 1); const ks = Object.keys(g).sort((a, b) => g[b] - g[a]);
+    grafico("csT", { type: "doughnut", data: { labels: ks, datasets: [{ data: ks.map(k => g[k]), backgroundColor: ["#2446A6", "#ED2393", "#14734A", "#FFB020", "#8A8377", "#6C4AB6", "#00A3A3"], borderWidth: 0 }] },
+      options: { cutout: "58%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed} serviços` } } } } });
+  };
+
+  /* ---------- Clientes ---------- */
+  const RANKS = [
+    ["ser_n", "Mais contrataram serviços", "quantidade de serviços", c => (c.a.SERVICOS || {}).n || 0, v => int(v), COR.SERVICOS],
+    ["ser_w", "Mais gastaram com serviços", "% do faturamento de serviços", c => (c.a.SERVICOS || {}).w || 0, pc, COR.SERVICOS],
+    ["loc_n", "Mais realizaram locações", "máquinas locadas", c => (c.a.LOCACOES || {}).maq || 0, v => int(v) + " máq.", COR.LOCACOES],
+    ["loc_w", "Mais gastaram com locações", "% do valor mensal contratado", c => (c.a.LOCACOES || {}).w || 0, pc, COR.LOCACOES],
+    ["tot_w", "Maior faturamento total", "% de insumos + vendas VJR + serviços", c => c.w || 0, pc, "var(--accent)"],
+    ["ins_w", "Maior volume de insumos", "% do faturamento de insumos", c => (c.a.INSUMOS || {}).w || 0, pc, "#FF9F43"],
+    ["maq_n", "Compraram máquinas", "máquinas via fornecedores (nº de notas)", c => (c.a.MAQUINAS || {}).n || 0, v => int(v) + " NF", "#A1124E"],
+    ["ops_n", "Mais ativos comercialmente", "quantidade de operações em 2026", c => c.n || 0, v => int(v) + " op.", "#3B3632"]
+  ];
+  PAG.clientes = () => {
+    const st = estado.cli, q = (st.q || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+    let L = C.clientes.filter(c => (!q || (c.nome + " " + c.var.join(" ")).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().includes(q)) && (!st.area || c.a[st.area]) && (!st.vend || c.vend.includes(st.vend)));
+    const ord = { w: (a, b) => b.w - a.w, n: (a, b) => b.n - a.n, ult: (a, b) => (b.ult || "").localeCompare(a.ult || ""), nome: (a, b) => a.nome.localeCompare(b.nome) }[st.ord || "w"];
+    L = L.sort(ord); const pg = st.pg || 0, POR = 30;
+    const multi = C.clientes.filter(c => Object.keys(c.a).filter(k => k !== "MAQUINAS").length > 1).length, unif = C.clientes.filter(c => c.var.length).length;
+    const hoje = new Date(C.geradoEm), d90 = new Date(hoje - 90 * 864e5).toISOString().slice(0, 10), ativos = C.clientes.filter(c => c.ult && c.ult >= d90).length;
+    return `<span class="eyebrow" style="color:var(--accent)">Clientes · cadastro único</span><h1>Clientes</h1>
+      <p class="lead">Todos os clientes de máquinas, insumos, locações e serviços num cadastro só. Nomes escritos de jeitos diferentes nas planilhas foram juntados num único cliente. Clique num cliente para ver o histórico completo.</p>
+      <div class="kgrid">${kc("Clientes", int(C.clientes.length), "no cadastro único", true)}${kc("Compram em mais de uma área", int(multi), pc(multi / (C.clientes.length || 1)) + " dos clientes")}${kc("Ativos nos últimos 90 dias", int(ativos), "com alguma operação")}
+        ${kc("Locação ativa", int(C.clientes.filter(c => (c.a.LOCACOES || {}).w > 0).length), "clientes")}${kc("Atendidos em serviços", int(C.clientes.filter(c => c.a.SERVICOS).length), "clientes")}${kc("Grafias unificadas", int(unif), "clientes com nomes diferentes juntados")}</div>
+      <div class="g4">${RANKS.map(([k, t, s, f, fmt, cor]) => `<div class="pn"><h3>${t}</h3><p class="sub">${s}</p>${rank(C.clientes.filter(c => f(c) > 0).sort((a, b) => f(b) - f(a)).slice(0, 5).map(c => ({ id: c.id, nome: c.nome, v: f(c) })), fmt, cor)}</div>`).join("")}</div>
+      <div class="pn" style="margin-top:16px"><h3>Todos os clientes</h3>
+        <div class="cfil" role="group" aria-label="Filtros" style="margin-top:10px"><label>Buscar<input data-k="q" type="search" value="${esc(st.q || "")}" placeholder="Nome do cliente"></label>
+          <label>Área<select data-k="area">${opts(Object.entries(AREA).map(([k, v]) => [k, v[0]]), st.area, "Todas")}</select></label>
+          <label>Vendedor<select data-k="vend">${opts(["Deisiane", "Gustavo", "Joubert", "Vladimir"].map(v => [v, v]), st.vend, "Todos")}</select></label>
+          <label>Ordenar por<select data-k="ord">${opts([["w", "Faturamento (%)"], ["n", "Nº de operações"], ["ult", "Última movimentação"], ["nome", "Nome"]], st.ord || "w", "").replace('<option value=""></option>', "")}</select></label>
+          <button type="button" data-limpar>Limpar</button></div>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Cliente</th><th>Áreas</th><th class="n">Operações</th><th class="n">% do faturamento</th><th>Última movimentação</th><th>Vendedor</th></tr></thead><tbody>
+        ${L.slice(pg * POR, pg * POR + POR).map(c => `<tr class="click" data-id="${c.id}"><td>${cliLink(c.id, c.nome)}${c.var.length ? ` <small style="color:var(--faint)" title="${esc(c.var.join(" · "))}">+${c.var.length} grafia${c.var.length > 1 ? "s" : ""}</small>` : ""}</td><td>${tags(c.a)}</td><td class="n">${int(c.n)}</td><td class="n">${c.w ? pc(c.w) : "—"}</td><td>${dataBR(c.ult)}</td><td>${esc(c.vend.join(", ") || "—")}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Nenhum cliente encontrado.</td></tr>`}</tbody></table></div>
+        <div class="pgin"><button type="button" data-pg="-1" ${pg ? "" : "disabled"}>‹ Anteriores</button><span>${L.length ? pg * POR + 1 : 0}–${Math.min(L.length, pg * POR + POR)} de ${int(L.length)}</span><button type="button" data-pg="1" ${pg * POR + POR < L.length ? "" : "disabled"}>Próximos ›</button></div>
+        <p class="mini">Faturamento do cliente = insumos (OutletJet) + vendas da VJR + serviços. Locações entram pelo valor mensal do contrato e máquinas vendidas direto por fornecedores aparecem à parte, por quantidade.</p>${notaPriv}</div>`;
+  };
+  PAG.clientes.depois = () => {
+    ligarFiltros("cli");
+    $$("#cBody [data-pg]").forEach(b => b.addEventListener("click", () => { estado.cli.pg = (estado.cli.pg || 0) + +b.dataset.pg; rota(true); }));
+    $$("#cBody tr.click").forEach(tr => tr.addEventListener("click", e => { if (e.target.closest("a")) return; location.hash = "#c/cliente/" + tr.dataset.id; }));
+  };
+
+  /* ---------- Página do cliente ---------- */
+  PAG.cliente = id => {
+    const c = C.cliPorId[id];
+    if (!c) return `<p class="lead" style="margin-top:20px">Cliente não encontrado. <a href="#c/clientes">Voltar para a lista</a>.</p>`;
+    const pos = [...C.clientes].sort((a, b) => b.w - a.w).findIndex(x => x.id === id) + 1;
+    const ct = C.locacoes.contratos.filter(x => x.id === id), sv = C.servicos.registros.filter(x => x.id === id);
+    const cards = Object.entries(c.a).map(([k, v]) => { const [nm, cl] = AREA[k] || [k, ""];
+      const det = k === "LOCACOES" ? `${int(v.maq || 0)} máquina(s) · ${v.w ? pc(v.w) + " do valor mensal contratado" : "sem contrato ativo"}` : k === "MAQUINAS" ? `${int(v.n)} nota(s) de máquina via fornecedor` : `${int(v.n)} ${k === "SERVICOS" ? "serviço(s)" : "item(ns) de nota"} · ${pc(v.w)} do total de ${nm}`;
+      return `<div class="kc"><span><span class="tg ${cl}">${nm}</span></span><b>${k === "LOCACOES" ? int(ct.filter(x => x.sit === "Ativa").length) + " ativo(s)" : int(v.n)}</b><small>${det}</small></div>`; }).join("");
+    return `<a class="back" href="#c/clientes" style="display:inline-block;margin-bottom:10px;color:var(--muted);text-decoration:none;font-weight:700">← Todos os clientes</a>
+      <span class="eyebrow" style="color:var(--accent);display:block">Cliente</span><h1>${esc(c.nome)}</h1>
+      <p class="lead">${c.var.length ? `Também aparece nas planilhas como: ${c.var.map(esc).join(" · ")}. ` : ""}${c.vend.length ? `Vendedor(es): ${esc(c.vend.join(", "))}.` : ""}</p>
+      <div class="kgrid">${kc("Participação no faturamento", c.w ? pc(c.w) : "—", c.w ? pos + "º maior cliente" : "sem insumos, vendas VJR ou serviços", true)}${kc("Operações em 2026", int(c.n), "notas, serviços e contratos")}${kc("Última movimentação", dataBR(c.ult), "")}${cards}</div>
+      ${ct.length ? `<div class="pn" style="margin-top:16px"><h3>Locações</h3><div class="tscroll"><table class="tbl"><thead><tr><th>Situação</th><th class="n">Máquinas</th><th>Equipamentos</th><th>Período</th><th class="n">Venc.</th><th>Faturas jan–out</th></tr></thead><tbody>
+        ${ct.map(x => `<tr><td>${x.sit === "Ativa" ? '<span class="tg ok">Ativa</span>' : '<span class="tg off">Encerrada</span>'}${x.vig === false && x.sit === "Ativa" ? ' <span class="tg warn">período vencido</span>' : ""}</td><td class="n">${int(x.qtd)}</td><td>${esc(x.mod.join(", ") || "—")}</td><td>${x.ini ? dataBR(x.ini) + " a " + dataBR(x.fim) : "—"}</td><td class="n">${x.venc ? "dia " + x.venc : "—"}</td><td><span class="dots">${(x.meses || []).map((s, i) => `<i class="${s}" title="${MESX[i]}"></i>`).join("")}</span></td></tr>`).join("")}</tbody></table></div></div>` : ""}
+      ${sv.length ? `<div class="pn" style="margin-top:16px"><h3>Serviços</h3><p class="sub">${int(sv.length)} serviço(s) · ${pc(soma(sv.map(x => x.w)))} do faturamento de serviços.</p><div class="tscroll"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Técnico</th><th>Vendedor</th></tr></thead><tbody>
+        ${sv.sort((a, b) => b.d.localeCompare(a.d)).map(x => `<tr><td>${dataBR(x.d)}</td><td>${esc(x.cat)}</td><td>${esc(x.tec || "—")}</td><td>${esc(x.vend || "—")}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+      <div class="pn" style="margin-top:16px"><h3>Histórico comercial</h3><p class="sub">Operações de 2026 em todas as áreas, da mais recente para a mais antiga${c.h.length >= 40 ? " (últimas 40)" : ""}.</p>
+        <ul class="tl">${c.h.map(([d, a, t, ref]) => `<li><span>${dataBR(d)}</span><span class="tlA"><span class="tg ${(Object.values(AREA).find(v => v[0].startsWith(a.split(" ")[0])) || ["", ""])[1]}">${esc(a)}</span></span><span>${esc(t || "—")}${ref ? `<small>${esc(ref)}</small>` : ""}</span></li>`).join("")}</ul></div>
+      ${notaPriv}`;
+  };
+
+  /* ---------- início ---------- */
+  function iniciar() {
+    if (!window.OJ_API || window.OJ_DEMO) { const sec = $("#central"); if (sec) sec.remove(); return; } // só na versão com dados reais
+    const nav = $(".top .nav");
+    if (nav && !nav.querySelector('a[href="#c/painel"]')) nav.insertAdjacentHTML("beforeend", `<a href="#c/painel" class="navc">Central</a>`);
+    window.addEventListener("hashchange", () => rota(false));
+    carregar();
+    setInterval(carregar, 600000); // a fonte pública é renovada a cada sincronização (1 h); confere a cada 10 min sem recarregar a página
+    rota(false);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+</script>
+
 <footer><div class="wrap">OutletJet Soluções Industriais · Arena de Vendas · percentuais da planilha de metas comerciais</div></footer>
 
 <style>
@@ -560,11 +995,12 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   /* ---- leitura da fonte pública (uma chamada traz tudo; renovada a cada 5 min) ---- */
   let api = null, apiT = 0;
   function dados() {
-    if (!api || Date.now() - apiT > 300000) { apiT = Date.now(); const p = window.__ojFetch(window.OJ_API, { cache: "no-store" }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.erro || "fonte indisponível"); usar(j.g); return j; });
+    if (!api || Date.now() - apiT > 300000) { apiT = Date.now(); const p = window.__ojFetch(window.OJ_API, { cache: "no-store" }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.erro || "fonte indisponível"); window.OJ_CEN = j.central && !j.central.erro ? j.central : null; usar(j.g); return j; });
       api = api ? p.catch(() => api) : p; }
     return api;
   }
   window.__ojFetch = window.fetch.bind(window);
+  window.OJ_DADOS = dados; // a Central comercial usa a mesma chamada
   /* a Arena pede os dados do ano por aqui (2026 até dezembro; 2027 a partir de janeiro) */
   window.OJ_ARENA = () => dados().then(j => { if (!j.arena) throw new Error("metas do ano ainda não disponíveis"); return j.arena; });
   const sm = HTMLDialogElement.prototype.showModal; // o aviso "publicar planilha" não se aplica a esta versão
@@ -592,11 +1028,11 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
 
   /* ---- seção "Empresa 2026" (estilo da Arena) ---- */
   function montar() {
-    const nav = $(".top .nav"); if (nav) nav.insertAdjacentHTML("beforeend", `<a href="#empresa2026">Empresa 2026</a>`);
+    /* o menu ganha o link da Central comercial (em central.js); a seção Empresa 2026 continua na página */
     const hero = $("section.hero"); const bd = document.createElement("div"); bd.id = "arenaBday"; bd.className = "wrap"; bd.style.cssText = "padding-top:16px;display:none"; hero.before(bd);
     const ref = $("#graficos") || $("section.notes"); const s = document.createElement("section"); s.className = "band"; s.id = "empresa2026";
     s.innerHTML = `<div class="wrap"><span class="eyebrow" style="color:var(--accent)">Resultados reais · NF-e emitidas</span><h2 style="font-size:clamp(28px,4vw,44px);margin:8px 0 6px">Empresa em 2026</h2>
-      <p style="color:var(--muted);margin:0 0 18px;max-width:70ch">Total faturado pela OutletJet em 2026 com máquinas e insumos, somando a empresa toda. Por vendedor aparece só a participação em %. Atualiza sozinho a cada hora.</p>
+      <p style="color:var(--muted);margin:0 0 18px;max-width:70ch">Faturamento oficial das duas empresas (planilha de metas) e as notas de máquinas e insumos de 2026. Por vendedor aparece só a participação em %. Detalhes por empresa, locações, serviços e clientes na <a href="#c/painel">Central comercial</a>. Atualiza sozinho a cada hora.</p>
       <div id="e26"><div class="kgrid">${Array.from({ length: 6 }, (_, i) => `<div class="kc ${i ? "" : "hero"}"><span class="sk" style="width:60%">.</span><b class="sk" style="width:80%;margin-top:8px">.</b></div>`).join("")}</div></div></div>`;
     ref.before(s);
   }
@@ -607,7 +1043,8 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
     const best = G.mes.reduce((b, m, i) => m.ins + m.maq > b.v ? { v: m.ins + m.maq, i } : b, { v: 0, i: -1 }), L = [...G.vend].sort((a, b) => b.pct - a.pct), top = Math.max(L[0] ? L[0].pct : 1, .01);
     const kc = (ic, a, b, c, hero) => `<div class="kc ${hero ? "hero" : ""}"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`;
     const P = proximos();
-    el.innerHTML = `<div class="kgrid">${kc("", "Faturamento total da empresa", brl(tot), "máquinas + insumos com NF-e em 2026", true)}${kc("", "Máquinas", brl(maq), tot ? pc(maq / tot) + " do total" : "")}${kc("", "Insumos", brl(ins), tot ? pc(ins / tot) + " do total" : "")}
+    const CEN = window.OJ_CEN, consol = CEN ? CEN.empresas.OUTLETJET.TOTAL.reduce((a, v, i) => a + v + CEN.empresas.VJR.TOTAL[i], 0) : null;
+    el.innerHTML = `<div class="kgrid">${consol != null ? kc("", "Faturamento OutletJet + VJR", brl(consol), `vendas, serviços e locações · <a href="#c/empresas">ver por empresa</a>`, true) : kc("", "Insumos + máquinas com NF-e", brl(tot), "em 2026", true)}${kc("", "Máquinas (venda direta de fornecedores)", brl(maq), "a empresa recebe comissão")}${kc("", "Insumos (NF-e OutletJet)", brl(ins), "notas de venda de insumos")}
         ${kc("", "Máquinas vendidas", int(unid), "com NF-e emitida")}${kc("", "Total de vendas", int(nfs), "notas fiscais")}${kc("", "Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? brl(best.v) : "")}</div>
       <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">Máquinas e insumos por mês de emissão da NF-e.</p><div class="cbox"><canvas id="e26m"></canvas></div></div>
         <div class="pn"><h3>Máquinas × insumos</h3><p class="sub">De onde vem o faturamento de 2026.</p><div class="cbox"><canvas id="e26c"></canvas></div></div></div>
@@ -1018,16 +1455,26 @@ const SC = {
         <div class="giant gt" style="font-size:${gsize(nome.split("").join(" "))}">${spell(nome.toUpperCase().split("").join(" "), .4)}</div>
         <div class="hl rv" style="--d:1.2s;font-size:3.4em">Feliz aniversário! 🎂</div><p class="rv muted" style="--d:1.6s;font-size:1.5em">Toda a equipe deseja um ano incrível, cheio de conquistas e boas vendas.</p></div>`; }
     return null; }, // só entra na transmissão no dia do aniversário
-  fat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), un = d.maquinas.reduce((t, x) => t + x.unid, 0);
+  fat2026(){ const E = window.OJ_CEN && window.OJ_CEN.empresas;
+    if (E) { const sm = a => a.reduce((t, x) => t + (x || 0), 0), oj = sm(E.OUTLETJET.TOTAL), vj = sm(E.VJR.TOTAL), tt = oj + vj;
+      return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · OutletJet + VJR</span><div class="hl" style="font-size:2.8em">As duas empresas juntas</div>
+        <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(tt, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados em vendas, serviços e locações</p></div>
+        <div class="kpis3" style="grid-template-columns:1fr">${[["OutletJet", cnt(oj, "brl", .6)], ["VJR", cnt(vj, "brl", .8)], ["Participação OutletJet × VJR", pctA(oj / (tt || 1)) + " × " + pctA(vj / (tt || 1))]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; }
+    const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), un = d.maquinas.reduce((t, x) => t + x.unid, 0);
     return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · NF-e emitidas</span><div class="hl" style="font-size:2.8em">OutletJet em 2026</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(ins + maq, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados com máquinas e insumos</p></div>
       <div class="kpis3" style="grid-template-columns:1fr">${[["Máquinas", cnt(maq, "brl", .6)], ["Insumos", cnt(ins, "brl", .8)], ["Máquinas vendidas", cnt(un, "int", 1)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; },
-  cat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
+  cat2026(){ const E = window.OJ_CEN && window.OJ_CEN.empresas;
+    if (E) { const sm = k => ["OUTLETJET","VJR"].reduce((t, e) => t + E[e][k].reduce((a, x) => a + (x || 0), 0), 0), v = sm("VENDAS"), s = sm("SERVICOS"), l = sm("LOCACOES"), t = v + s + l || 1;
+      return `<div class="split"><div><span class="kicker">Vendas · serviços · locações</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
+        <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh">${[["#ED2393","Vendas",v],["#2446A6","Serviços",s],["#14734A","Locações",l]].map(([c, n, x]) => `<span class="pill" style="font-size:1.4em"><span class="dot" style="background:${c};width:.8em;height:.8em"></span>${n} · ${pctA(x / t)}</span>`).join("")}</div></div>
+        <div class="kpis3" style="grid-template-columns:1fr">${[["Vendas", cnt(v, "brl", .5)], ["Serviços", cnt(s, "brl", .7)], ["Locações", cnt(l, "brl", .9)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; }
+    const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
     return `<div class="split"><div><span class="kicker">Máquinas × insumos</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
       <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh"><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#ED2393;width:.8em;height:.8em"></span>Máquinas · ${pctA(maq / t)}</span><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#FF9F43;width:.8em;height:.8em"></span>Insumos · ${pctA(ins / t)}</span></div></div>
       <div class="chartbox"><canvas data-chart="cat26"></canvas></div></div>`; },
   mes2026(){ const d = window.OJ_G; if (!d) return null;
-    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+    return `<span class="kicker">Notas fiscais 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
   rank2026(){ const d = window.OJ_G; if (!d) return null; const tot = d.insumos.concat(d.maquinas).reduce((t, x) => t + x.valor, 0) || 1;
     const L = d.vendedores.map(v => ({ v, p: d.share ? (d.share[v] || 0) : d.insumos.concat(d.maquinas).filter(x => x.vend === v).reduce((t, x) => t + x.valor, 0) / tot })).sort((a, b) => b.p - a.p), top = Math.max(L[0] ? L[0].p : 1, .01);
     return `<span class="kicker">Ranking de vendas 2026 · participação no faturamento</span><div class="hl" style="font-size:2.6em">Quem mais vendeu em 2026</div>
