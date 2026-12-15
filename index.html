@@ -1675,7 +1675,7 @@ let REF_T = null, FIRST_T = null; function schedule(){ clearInterval(REF_T); cle
 if (DEMO){ document.body.classList.add("demo"); $("#demoNext").addEventListener("click", demoStep); $("#cfgRefLabel").firstChild.textContent = "Avançar 1 mês simulado a cada (segundos)"; }
 
 schedule();
-load().then(() => { if (DATA && (location.hash === "#tv" || cfg().auto)) enterTV(); });
+load().then(() => { if (DATA && (location.hash === "#tv" || (cfg().auto && !/^#c\//.test(location.hash)))) enterTV(); }); // link direto da Central não liga a TV sozinho
 
 }
 </script>

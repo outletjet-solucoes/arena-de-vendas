@@ -728,16 +728,26 @@ const SC = {
         <div class="giant gt" style="font-size:${gsize(nome.split("").join(" "))}">${spell(nome.toUpperCase().split("").join(" "), .4)}</div>
         <div class="hl rv" style="--d:1.2s;font-size:3.4em">Feliz aniversário! 🎂</div><p class="rv muted" style="--d:1.6s;font-size:1.5em">Toda a equipe deseja um ano incrível, cheio de conquistas e boas vendas.</p></div>`; }
     return null; }, // só entra na transmissão no dia do aniversário
-  fat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), un = d.maquinas.reduce((t, x) => t + x.unid, 0);
+  fat2026(){ const E = window.OJ_CEN && window.OJ_CEN.empresas;
+    if (E) { const sm = a => a.reduce((t, x) => t + (x || 0), 0), oj = sm(E.OUTLETJET.TOTAL), vj = sm(E.VJR.TOTAL), tt = oj + vj;
+      return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · OutletJet + VJR</span><div class="hl" style="font-size:2.8em">As duas empresas juntas</div>
+        <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(tt, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados em vendas, serviços e locações</p></div>
+        <div class="kpis3" style="grid-template-columns:1fr">${[["OutletJet", cnt(oj, "brl", .6)], ["VJR", cnt(vj, "brl", .8)], ["Participação OutletJet × VJR", pctA(oj / (tt || 1)) + " × " + pctA(vj / (tt || 1))]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; }
+    const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), un = d.maquinas.reduce((t, x) => t + x.unid, 0);
     return `<div class="split" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div><span class="kicker">Faturamento 2026 · NF-e emitidas</span><div class="hl" style="font-size:2.8em">OutletJet em 2026</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(ins + maq, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados com máquinas e insumos</p></div>
       <div class="kpis3" style="grid-template-columns:1fr">${[["Máquinas", cnt(maq, "brl", .6)], ["Insumos", cnt(ins, "brl", .8)], ["Máquinas vendidas", cnt(un, "int", 1)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; },
-  cat2026(){ const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
+  cat2026(){ const E = window.OJ_CEN && window.OJ_CEN.empresas;
+    if (E) { const sm = k => ["OUTLETJET","VJR"].reduce((t, e) => t + E[e][k].reduce((a, x) => a + (x || 0), 0), 0), v = sm("VENDAS"), s = sm("SERVICOS"), l = sm("LOCACOES"), t = v + s + l || 1;
+      return `<div class="split"><div><span class="kicker">Vendas · serviços · locações</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
+        <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh">${[["#ED2393","Vendas",v],["#2446A6","Serviços",s],["#14734A","Locações",l]].map(([c, n, x]) => `<span class="pill" style="font-size:1.4em"><span class="dot" style="background:${c};width:.8em;height:.8em"></span>${n} · ${pctA(x / t)}</span>`).join("")}</div></div>
+        <div class="kpis3" style="grid-template-columns:1fr">${[["Vendas", cnt(v, "brl", .5)], ["Serviços", cnt(s, "brl", .7)], ["Locações", cnt(l, "brl", .9)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; }
+    const d = window.OJ_G; if (!d) return null; const s = a => a.reduce((t, x) => t + x.valor, 0), ins = s(d.insumos), maq = s(d.maquinas), t = ins + maq || 1;
     return `<div class="split"><div><span class="kicker">Máquinas × insumos</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
       <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh"><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#ED2393;width:.8em;height:.8em"></span>Máquinas · ${pctA(maq / t)}</span><span class="pill" style="font-size:1.4em"><span class="dot" style="background:#FF9F43;width:.8em;height:.8em"></span>Insumos · ${pctA(ins / t)}</span></div></div>
       <div class="chartbox"><canvas data-chart="cat26"></canvas></div></div>`; },
   mes2026(){ const d = window.OJ_G; if (!d) return null;
-    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+    return `<span class="kicker">Notas fiscais 2026</span><div class="hl" style="font-size:2.6em">Máquinas e insumos mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
   rank2026(){ const d = window.OJ_G; if (!d) return null; const tot = d.insumos.concat(d.maquinas).reduce((t, x) => t + x.valor, 0) || 1;
     const L = d.vendedores.map(v => ({ v, p: d.share ? (d.share[v] || 0) : d.insumos.concat(d.maquinas).filter(x => x.vend === v).reduce((t, x) => t + x.valor, 0) / tot })).sort((a, b) => b.p - a.p), top = Math.max(L[0] ? L[0].p : 1, .01);
     return `<span class="kicker">Ranking de vendas 2026 · participação no faturamento</span><div class="hl" style="font-size:2.6em">Quem mais vendeu em 2026</div>
@@ -938,7 +948,7 @@ let REF_T = null, FIRST_T = null; function schedule(){ clearInterval(REF_T); cle
 if (DEMO){ document.body.classList.add("demo"); $("#demoNext").addEventListener("click", demoStep); $("#cfgRefLabel").firstChild.textContent = "Avançar 1 mês simulado a cada (segundos)"; }
 
 schedule();
-load().then(() => { if (DATA && (location.hash === "#tv" || cfg().auto)) enterTV(); });
+load().then(() => { if (DATA && (location.hash === "#tv" || (cfg().auto && !/^#c\//.test(location.hash)))) enterTV(); }); // link direto da Central não liga a TV sozinho
 
 }
 </script>
