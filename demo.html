@@ -94,8 +94,12 @@ body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:
     <div class="kpis" id="kpis"></div>
 
   </div>
-  <div class="podium" id="podium" aria-label="Pódio"></div>
+  <div class="podwrap"><div class="podtg" role="group" aria-label="Critério do pódio"><button type="button" data-pod="meta" aria-pressed="true">% da meta</button><button type="button" data-pod="fat" aria-pressed="false">Quem mais faturou</button></div>
+  <div class="podium" id="podium" aria-label="Pódio"></div><p class="podnote" id="podNote"></p></div>
 </div></section>
+<style>.podwrap{display:grid;gap:10px}.podtg{display:flex;gap:6px;justify-self:center;background:var(--surface-2);padding:4px;border-radius:999px}
+.podtg button{border:0;background:transparent;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.podtg button[aria-pressed=true]{background:var(--text);color:#fff}.podnote{margin:0;text-align:center;color:var(--faint);font-size:.82rem}</style>
 
 <style>
 .band{padding:clamp(32px,4vw,64px) 0}
@@ -574,8 +578,14 @@ const initials = n => n.split(/[\s-]+/).map(p=>p[0]).join("").slice(0,2).toUpper
 function avatar(s, cls="av"){ return `<div class="${cls}" style="background:${s.color};--c:${s.color}">${esc(initials(s.name))}</div>`; }
 const MEDAL = {1:"#E8B923",2:"#AEB6BF",3:"#C27C3A"};
 function medal(n){ return `<svg class="medal" viewBox="0 0 64 64" aria-label="${n}º lugar"><path d="M20 2h10l6 20H26z" fill="#ED2393"/><path d="M44 2H34l-6 20h10z" fill="#FF6B35"/><circle cx="32" cy="40" r="20" fill="${MEDAL[n]}"/><circle cx="32" cy="40" r="15" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="32" y="47" text-anchor="middle" font-family="Sora" font-weight="800" font-size="20" fill="#18140F">${n}</text></svg>`; }
+/* ranking pelo faturado (participação no total vendido no ano), sem olhar a meta */
+function standingsFat(){
+  const T = DATA.team, tt = T.realM.reduce((a, b) => a + b, 0);
+  return DATA.sellers.map(s => ({ s, v: tt ? s.shareM.reduce((a, p, m) => a + p * T.realM[m], 0) / tt : 0 })).sort((a, b) => b.v - a.v || a.s.name.localeCompare(b.s.name)).map((x, i) => (x.rank = i + 1, x));
+}
+let POD = "meta";
 function podiumHTML(){
-  const st = standings(), none = DATA.ref < 0, order = [st[1], st[0], st[2]], cls = ["p2","p1","p3"], place = [2,1,3];
+  const st = POD === "fat" ? standingsFat() : standings(), none = DATA.ref < 0, order = [st[1], st[0], st[2]], cls = ["p2","p1","p3"], place = [2,1,3];
   return order.map((x,i) => x ? `<div class="step ${cls[i]}">${none ? "" : medal(place[i])}${avatar(x.s)}<div class="who">${esc(x.s.name)}</div><div class="val">${none ? "0%" : pctA(x.v)}</div><div class="block">${none ? "?" : place[i]}</div></div>` : "<div></div>").join("")
     + (none ? `<div class="empty-note">Nenhuma venda lançada ainda: o pódio está em aberto. A primeira venda já define o líder.</div>` : ""); }
 function render(){
@@ -587,6 +597,8 @@ function render(){
     ["Vendedores acima de 100%", none ? "–" : Math.round(D.sellers.filter(s => s.pctYTD >= 1).length / D.sellers.length * 100) + "%"], ["Clientes que já compraram", T.cli ? (D.empresa ? String(T.ativos) : pctA(T.ativos / T.cli)) : "–"]]
     .map(([a,b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
   $("#podium").innerHTML = podiumHTML();
+  $("#podNote").textContent = POD === "fat" ? "Quem mais vendeu no ano, em % do total faturado (sem olhar a meta)." : "Pelo % da meta atingido até " + (none ? "agora" : MESX[D.refM]) + ".";
+  document.querySelectorAll(".podtg button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.pod === POD); b.onclick = () => { POD = b.dataset.pod; render(); }; });
   $("#rankBody").innerHTML = st.map(x => { const s = x.s, mv = movement(s.name), ab = above(st, x);
     return `<tr><td><div class="pos">${x.rank <= 3 && !none ? medal(x.rank).replace('class="medal"','class="medal" style="width:30px;height:30px"') : ""}${ord(x.rank)}</div></td>
       <td><span class="mv ${mv>0?"up":mv<0?"dn":"eq"}">${mv>0?"▲ "+mv:mv<0?"▼ "+(-mv):"="}</span></td>
@@ -769,7 +781,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
+const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -875,6 +887,12 @@ const SC = {
       <div class="pod">${order.map(([x, c, n, d]) => x ? `<div class="pstep ${c}">${none ? "" : medal(n).replace('class="medal"', `class="pmedal" style="--d:${d+.9}s"`)}
         <div class="pav rv" style="--d:${d+.7}s;background:${x.s.color};--c:${x.s.color}">${esc(initials(x.s.name))}</div><div class="nm rv" style="--d:${d+.8}s">${esc(x.s.name)}</div>
         <div class="vl rv" style="--d:${d+.9}s">${none ? '<span class="muted">0%</span>' : cnt(x.v, "pct", d + .9)}</div><div class="pblock" style="--d:${d}s">${none ? "?" : n}</div></div>` : "<div></div>").join("")}</div>`; },
+  podiofat(){ const st = standingsFat(), none = DATA.ref < 0 || !st[0] || !st[0].v; if (none) return null; const order = [[st[1],"p2",2,.6],[st[0],"p1",1,.2],[st[2],"p3",3,1]];
+    return `<span class="kicker">Pódio do faturamento · sem contar a meta</span><div class="hl" style="font-size:2.6em">Quem mais faturou em ${ANO()}</div>
+      <div class="pod">${order.map(([x, c, n, d]) => x ? `<div class="pstep ${c}">${medal(n).replace('class="medal"', `class="pmedal" style="--d:${d+.9}s"`)}
+        <div class="pav rv" style="--d:${d+.7}s;background:${x.s.color};--c:${x.s.color}">${esc(initials(x.s.name))}</div><div class="nm rv" style="--d:${d+.8}s">${esc(x.s.name)}</div>
+        <div class="vl rv" style="--d:${d+.9}s">${cnt(x.v, "pct", d + .9)}</div><div class="pblock" style="--d:${d}s">${n}</div></div>` : "<div></div>").join("")}</div>
+      <p class="rv muted" style="--d:1.8s;margin-top:1.6vh;text-align:center">% de tudo o que foi faturado no ano</p>`; },
   disputa(){ const D = duels(); if (!D.length) return null; const d = D[TVS.cycle % Math.min(3, D.length)], a = d.me.s, b = d.ab.s, max = Math.max(d.ab.v, 1);
     return `<div class="center" style="display:grid;gap:1vh"><span class="kicker" style="justify-self:center">${d.gap < .05 ? "A disputa está acirrada!" : "De olho na próxima posição"}</span>
       <div class="vs"><div class="side rv" style="--d:.2s"><div class="nm" style="color:${a.color}">${esc(a.name)}</div><span class="muted">${ordA(d.me.rank)} posição</span></div><div class="vsb">VS</div><div class="side rv" style="--d:.35s"><div class="nm" style="color:${b.color}">${esc(b.name)}</div><span class="muted">${ordA(d.ab.rank)} posição</span></div></div>
