@@ -307,7 +307,7 @@ table{width:100%;border-collapse:collapse}
     <div class="card ma"><div class="ma-h"><h3 id="maAnoT">Ano todo</h3></div><p class="hint" id="maAnoH"></p><div id="maAno"></div></div>
   </div>
   <div class="card ma" style="margin-top:18px"><div class="ma-h"><h3>Participação de cada vendedor no faturamento do mês</h3></div>
-    <p class="hint">Quanto cada vendedor representa do total vendido em cada mês (a soma total do mês da planilha de metas). "Outros" = demais vendedores e comissões de fornecedores.</p>
+    <p class="hint">Quanto cada vendedor representa do total vendido em cada mês (a soma total do mês da planilha de metas). "Outros" = comissões de fornecedores.</p>
     <div class="scroll"><table class="rank" id="shTab"></table></div></div>
 </div></section>
 
@@ -1482,10 +1482,13 @@ function renderMesAno(){
   $("#maAno").innerHTML = ano.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, D.refM >= 0 ? `(${pctA(x.s.pctYTD)} até ${MES[D.refM]})` : "")).join("") + linha("", "Equipe", "", T.pctAno, D.refM >= 0 ? `(${pctA(T.pctYTD)} até ${MES[D.refM]})` : "", true);
 }
 function renderShareMes(){
-  const D = DATA, S = D.sellers, el = $("#shTab"); if (!el) return;
+  let D = DATA, S = D.sellers, el = $("#shTab"); if (!el) return;
   const ate = Math.max(D.refM, D.ref, 0), meses = MES.slice(0, ate + 1).map((_, i) => i);
   const cel = (p, cor) => `<td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar" style="min-width:60px;max-width:110px"><i style="width:${Math.min(1, p) * 100}%;background:${cor}"></i></div><span class="num" style="min-width:48px;text-align:right">${pctA(p)}</span></div></td>`;
   const tot = m => D.team.realM[m];
+  // vendedores fora da Arena que aparecem na planilha (ex.: Liliane) entram como colunas próprias
+  const ext = Object.keys(D.shareM || {}).filter(k => !D.sellers.some(s => s.name === k)).map((k, i) => ({ name: k, color: (CONFIG.cores && CONFIG.cores[k]) || ["#8A6FB0", "#5B8C85"][i % 2], shareM: D.shareM[k], total: 0, ext: true }));
+  S = S.concat(ext);
   el.innerHTML = `<thead><tr><th style="text-align:left">Mês</th>${S.map(s => `<th>${esc(s.name)}</th>`).join("")}<th>Outros</th><th>Líder do mês</th></tr></thead><tbody>` +
     meses.map(m => { const ps = S.map(s => s.shareM[m] || 0), out = Math.max(0, 1 - ps.reduce((a, b) => a + b, 0)), lid = tot(m) ? S[ps.indexOf(Math.max(...ps))] : null;
       return `<tr><td style="text-align:left;font-weight:700">${MESX[m]}</td>${S.map((s, i) => tot(m) ? cel(ps[i], s.color) : `<td class="num">–</td>`).join("")}${tot(m) ? cel(out, "var(--faint)") : `<td class="num">–</td>`}<td>${lid ? `<span class="seller"><span class="dot" style="background:${lid.color}"></span>${esc(lid.name)}</span>` : `<span class="hint">sem vendas lançadas</span>`}</td></tr>`; }).join("") +
