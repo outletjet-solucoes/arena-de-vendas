@@ -1208,7 +1208,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
     requestAnimationFrame(f);
   }
   const iniciar = () => { montar(); if (G) render(); dados().catch(e => { const el = $("#e26"); if (el) el.innerHTML = `<p style="color:var(--muted)">Não foi possível carregar os dados de 2026 agora (${esc(e.message)}). A página tenta de novo sozinha.</p>`; setTimeout(() => { api = null; dados().catch(() => {}); }, 60000); });
-    setInterval(() => { api = null; dados().catch(() => {}); }, 600000); };
+    setInterval(() => { api = null; dados().catch(() => {}); }, 120000); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
 </script>
@@ -1678,7 +1678,7 @@ function toast(e){ const d = document.createElement("div"); d.className = "alert
 /* ======================= TRANSMISSÃO ======================= */
 const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
-function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
+function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
   return c; }
 const TVS = { list:[], i:0, cycle:0, start:0, paused:false, pausedAt:0, raf:0, cur:null, resume:-1, chart:null, stage:-1 };
