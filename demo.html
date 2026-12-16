@@ -49,7 +49,7 @@ body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:
 <header class="top"><div class="wrap">
   <div class="brand"><span class="logos" role="img" aria-label="OutletJet e VJR Soluções Industriais"><i class="lg-oj"></i><b></b><i class="lg-vjr"></i></span>
     <div><small style="color:inherit;font-size:.78rem">Arena de</small><small style="color:inherit;font-size:.78rem">Vendas</small></div></div>
-  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
+  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#mural">Mural</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
   <span class="status" id="status">Carregando dados…</span>
   <button class="btn" id="btnRefresh" type="button">Atualizar</button>
   <button class="btn hot" id="btnTv" type="button">Iniciar transmissão</button>
@@ -117,6 +117,49 @@ table{width:100%;border-collapse:collapse}
 .bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;min-width:110px}.bar i{display:block;height:100%;border-radius:inherit;transition:width .8s cubic-bezier(.16,1,.3,1)}
 .scroll{overflow-x:auto}
 </style>
+<style>
+/* ===== Central de Comunicação Visual (TV + página) ===== */
+#mural .mu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:980px){#mural .mu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){#mural .mu-grid{grid-template-columns:1fr}}
+#mural .mu{position:relative;overflow:hidden;border-radius:20px;padding:20px 22px 18px;background:var(--surface);border:1px solid var(--border);display:grid;gap:6px;align-content:start}
+#mural .mu::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--c,#ED2393) 0%,transparent 70%);opacity:.13;pointer-events:none}
+#mural .mu .ic{font-size:2rem;line-height:1}#mural .mu .tg{font:700 .72rem 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;color:var(--c,#ED2393)}
+#mural .mu h3{margin:0;font:800 1.12rem/1.25 Sora}#mural .mu p{margin:0;color:var(--muted);font-size:.93rem}
+#mural .av-list{display:grid;gap:12px;margin:0 0 22px}#mural .av{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,#FCE4F0,#FFF4E5);border:1px solid #F6C9DF}
+#mural .av img{width:120px;height:80px;object-fit:cover;border-radius:12px}#mural .av b{display:block;font:800 1.05rem Sora}#mural .av span{color:var(--muted);font-size:.92rem}#mural .av small{display:block;color:#A1124E;font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+/* TV */
+.cv-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;animation:cvOrb 14s ease-in-out infinite alternate}
+@keyframes cvOrb{to{transform:translate(6vw,-4vh) scale(1.15)}}
+.cv-greet{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2.2vh;overflow:hidden;border-radius:28px}
+.cv-greet .cv-bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.06);animation:cvKen 20s ease-out forwards}
+.cv-greet .cv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,10,.35),rgba(11,10,10,.78))}
+@keyframes cvKen{to{transform:scale(1)}}
+.cv-greet>*:not(.cv-bg):not(.cv-orb){position:relative;z-index:1}
+.cv-date{font:600 1.3em 'Space Grotesk';letter-spacing:.3em;text-transform:uppercase;color:#FFDB3C}
+.cv-title{font:800 6.2em/1 Sora;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.cv-msg{font:500 1.8em/1.35 'Plus Jakarta Sans';color:#E9E4DE;max-width:34ch;margin:0;text-wrap:balance}
+.cv-sign{display:flex;align-items:center;gap:.8em;color:#B8B0A9;font-weight:600}
+.cv-com{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw;align-items:center;height:100%}
+.cv-com.solo{grid-template-columns:1fr;justify-items:center;text-align:center}.cv-com.solo .cv-txt{max-width:30ch}
+.cv-com .cv-img{width:100%;height:68vh;border-radius:26px;background:#141212 center/contain no-repeat;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cv-com .cv-txt h2{font:800 4.2em/1.05 Sora;margin:.3em 0;text-wrap:balance}.cv-com .cv-txt p{font:500 1.7em/1.4 'Plus Jakarta Sans';color:#E9E4DE;margin:0;text-wrap:pretty}
+.cv-full{position:absolute;inset:0;background:#0B0A0A center/contain no-repeat;border-radius:20px}
+.cv-gal{position:relative;height:100%;border-radius:22px;overflow:hidden;background:#0B0A0A}
+.cv-gal .ph{position:absolute;inset:0;background:center/contain no-repeat;opacity:0;transform:scale(1.04);transition:opacity 1.2s ease,transform 7s ease-out}
+.cv-gal .ph.on{opacity:1;transform:scale(1)}
+.cv-gal .cap{position:absolute;left:2.4vw;bottom:2.4vh;z-index:2;font:700 1.4em Sora;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cv-gal .dots{position:absolute;right:2.4vw;bottom:2.8vh;display:flex;gap:.5em;z-index:2}.cv-gal .dots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.3);transition:background .4s}.cv-gal .dots i.on{background:#FFDB3C}
+.cv-mural{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vh 1.6vw;margin-top:3vh}
+.cv-mc{position:relative;overflow:hidden;border-radius:22px;padding:2.4vh 1.6vw;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:grid;gap:.8vh;align-content:start}
+.cv-mc .ic{font-size:2.6em;line-height:1}.cv-mc .tg{font:700 .8em 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase;color:var(--c,#FFDB3C)}
+.cv-mc b{font:800 1.45em/1.2 Sora}.cv-mc span{color:#B8B0A9;font-size:1.05em;line-height:1.35}
+.cv-mc::after{content:"";position:absolute;right:-20%;bottom:-50%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--c,#ED2393),transparent 70%);opacity:.25}
+</style>
+<section class="band" id="mural"><div class="wrap">
+  <h2>Mural de conquistas</h2>
+  <p class="sub">Recordes, metas batidas e destaques da equipe, calculados sozinhos a partir das vendas, junto com os marcos da empresa e os avisos programados.</p>
+  <div class="av-list" id="avisos"></div>
+  <div class="mu-grid" id="muGrid"></div>
+</div></section>
 <style>
 @media(max-width:1400px){.top .status{display:none}}
 #mesano .ma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){#mesano .ma-grid{grid-template-columns:1fr}}
@@ -607,7 +650,7 @@ function render(){
       <td class="num">${pctA(s.pctAno)}</td><td class="num">${ab ? pp(ab.v - x.v) : (none ? "–" : "Líder")}</td><td class="num">${s.clients.length ? (D.empresa ? s.ativos : pctA(s.cliPct)) : "–"}</td></tr>`; }).join("");
   if (!SEL || !D.sellers.some(s => s.name === SEL)) SEL = D.sellers[0]?.name;
   $("#chips").innerHTML = D.sellers.map(s => `<button type="button" class="chip" data-n="${esc(s.name)}" style="--c:${s.color}" aria-pressed="${s.name===SEL}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join("");
-  renderMesAno(); renderShareMes();
+  renderMesAno(); renderShareMes(); renderMural();
   renderDuel(); renderCharts(); renderClients(); renderNotes();
   if (document.body.classList.contains("tv")) updTV(); }
 function duelMsg(name){
@@ -717,6 +760,82 @@ function renderMesAno(){
   $("#maAnoH").textContent = "Tudo o que foi vendido no ano ÷ meta do ano inteiro (jan a dez). Entre parênteses, o % da meta até " + (D.refM >= 0 ? MESX[D.refM] : "agora") + ".";
   $("#maAno").innerHTML = ano.map((x, i) => linha(ord(i + 1), x.s.name, x.s.color, x.p, D.refM >= 0 ? `(${pctA(x.s.pctYTD)} até ${MES[D.refM]})` : "")).join("") + linha("", "Equipe", "", T.pctAno, D.refM >= 0 ? `(${pctA(T.pctYTD)} até ${MES[D.refM]})` : "", true);
 }
+/* ===================== Central de Comunicação Visual ===================== */
+const DIASX = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+function agoraSP(){ const f = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false, weekday:"short" }).formatToParts(new Date()), g = t => (f.find(x => x.type === t) || {}).value;
+  const wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), h = g("hour") === "24" ? "00" : g("hour");
+  return { data: g("year") + "-" + g("month") + "-" + g("day"), hora: h + ":" + g("minute"), dow: wd, dia: +g("day"), mes: +g("month") - 1 }; }
+const dentroH = (a, de, ate) => !de || !ate ? true : de <= ate ? a >= de && a <= ate : a >= de || a <= ate;
+function COMv(){ return window.OJ_COM || null; }
+function saudacoesAgora(){ const C = COMv(); if (!C || !C.config || C.config.saudacoes === false) return []; const n = agoraSP(); return (C.saudacoes || []).filter(s => dentroH(n.hora, s.das, s.ate)); }
+function progAgora(){ const C = COMv(); if (!C) return []; const n = agoraSP();
+  return (C.programacao || []).filter(p => (!p.ini || p.ini <= n.data) && (!p.fim || p.fim >= n.data) && (!p.dias || !p.dias.length || p.dias.includes(n.dow)) && dentroH(n.hora, p.das, p.ate)); }
+const ICONE_TIPO = { "Comunicado":"📢", "Mensagem":"💬", "Imagem":"🖼️", "Campanha":"🚀", "Aniversário":"🎂", "Boas-vindas":"👋" };
+const imgCss = u => `url('${String(u).replace(/'/g, "%27")}')`;
+/* conquistas calculadas com os dados reais (só % por vendedor; R$ só da empresa) */
+function conquistas(){
+  const D = DATA; if (!D || !D.sellers) return [];
+  const S = D.sellers, T = D.team, ref = D.ref, out = [], cores = ["#ED2393","#FFB020","#14734A","#2446A6","#7B5CD6","#FF6B35"];
+  if (ref < 0) return (COMv()?.marcos || []).map(m => ({ ic: m.icone || "🏆", tg: "Marco da empresa", t: m.titulo, x: m.texto, c: "#7B5CD6", p: 9 }));
+  const lid = standings()[0]; if (lid && lid.v > 0) out.push({ ic:"👑", tg:"Líder do ano", t:`${lid.s.name} lidera o ranking de ${ANO()}`, x:`${pctA(lid.v)} da meta até ${MESX[D.refM]}.`, c:lid.s.color, p:1 });
+  const fat = standingsFat()[0]; if (fat && fat.v > 0) out.push({ ic:"💰", tg:"Quem mais faturou", t:`${fat.s.name} é quem mais vendeu no ano`, x:`${pctA(fat.v)} de tudo o que a equipe faturou em ${ANO()}.`, c:fat.s.color, p:2 });
+  let bm = -1; T.realM.forEach((v, i) => { if (v > 0 && (bm < 0 || v > T.realM[bm])) bm = i; });
+  if (bm >= 0) out.push({ ic:"📈", tg:"Recorde do ano", t:`${MESX[bm]} foi o melhor mês de ${ANO()}`, x: D.empresa ? `${brl(T.realM[bm])} vendidos${T.metaM[bm] ? " · " + pctA(T.realM[bm] / T.metaM[bm]) + " da meta do mês" : ""}.` : `${T.metaM[bm] ? pctA(T.realM[bm] / T.metaM[bm]) + " da meta do mês" : "o maior volume de vendas do ano"}.`, c:"#FFB020", p:3 });
+  const tm = T.realM.map((v, i) => v > 0 && T.metaM[i] && v >= T.metaM[i] ? i : -1).filter(i => i >= 0);
+  if (tm.length) out.push({ ic:"🎯", tg:"Meta da equipe", t:`A equipe bateu a meta em ${tm.length} ${tm.length > 1 ? "meses" : "mês"}`, x:`${tm.map(i => MESX[i]).join(", ")}.`, c:"#14734A", p:4 });
+  // destaque do último mês com vendas
+  const dm = S.map(s => ({ s, p: s.metaM[ref] ? s.realM[ref] / s.metaM[ref] : 0 })).sort((a, b) => b.p - a.p)[0];
+  if (dm && dm.p > 0) out.push({ ic:"⭐", tg:"Destaque de " + MESX[ref], t:`${dm.s.name} foi o destaque de ${MESX[ref]}`, x:`${pctA(dm.p)} da meta do mês.`, c:dm.s.color, p:5 });
+  // metas batidas por vendedor (mais recentes primeiro) e sequências
+  const batidas = []; S.forEach(s => s.realM.forEach((v, i) => { if (v > 0 && s.metaM[i] && v >= s.metaM[i]) batidas.push({ s, i, p: v / s.metaM[i] }); }));
+  batidas.sort((a, b) => b.i - a.i || b.p - a.p).slice(0, 6).forEach((b, k) => out.push({ ic:"🏅", tg:"Meta batida", t:`${b.s.name} bateu a meta de ${MESX[b.i]}`, x:`${pctA(b.p)} da meta do mês.`, c:b.s.color, p:6 + k * .1 }));
+  S.forEach(s => { let best = 0, run = 0; s.realM.forEach((v, i) => { if (v > 0 && s.metaM[i] && v >= s.metaM[i]) { run++; best = Math.max(best, run); } else run = 0; });
+    if (best >= 2) out.push({ ic:"🔥", tg:"Sequência", t:`${s.name}: ${best} meses seguidos batendo a meta`, x:"A maior sequência do ano.", c:s.color, p:5.5 }); });
+  const C = window.OJ_CEN;
+  if (C && C.empresas) { const tot = C.empresas.OUTLETJET.TOTAL.map((v, i) => v + C.empresas.VJR.TOTAL[i]); let r = -1; tot.forEach((v, i) => { if (v > 0 && (r < 0 || v > tot[r])) r = i; });
+    if (r >= 0) out.push({ ic:"🏢", tg:"OutletJet + VJR", t:`Recorde das duas empresas: ${MESX[r]}`, x:`${brl(tot[r])} faturados no mês, somando vendas, serviços e locações.`, c:"#ED2393", p:3.5 });
+    if (C.locacoes && C.locacoes.resumo && C.locacoes.resumo.maquinas) out.push({ ic:"🖨️", tg:"Locações", t:`${C.locacoes.resumo.maquinas} máquinas locadas`, x:`Em ${C.locacoes.resumo.ativos} contratos ativos com clientes.`, c:"#14734A", p:7 });
+    if (C.clientes && C.clientes.length) out.push({ ic:"🤝", tg:"Clientes", t:`${C.clientes.length} clientes atendidos em ${ANO()}`, x:"Somando máquinas, insumos, locações e serviços.", c:"#2446A6", p:7.5 }); }
+  (COMv()?.marcos || []).forEach(m => out.push({ ic: m.icone || "🏆", tg: "Marco da empresa", t: m.titulo, x: m.texto + (m.data ? " · " + m.data.split("-").reverse().join("/") : ""), c: "#7B5CD6", p: .5 }));
+  return out.sort((a, b) => a.p - b.p);
+}
+function renderMural(){
+  const g = $("#muGrid"); if (!g) return; const L = conquistas();
+  g.innerHTML = L.map(m => `<div class="mu" style="--c:${m.c}"><span class="ic">${m.ic}</span><span class="tg">${esc(m.tg)}</span><h3>${esc(m.t)}</h3><p>${esc(m.x || "")}</p></div>`).join("") || `<p class="hint">As conquistas aparecem assim que houver vendas lançadas.</p>`;
+  const av = progAgora(), A = $("#avisos");
+  A.innerHTML = av.map(p => `<div class="av">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<span style="font-size:2.2rem">${ICONE_TIPO[p.tipo] || "📢"}</span>`}<div><small>${esc(p.tipo)}</small><b>${esc(p.titulo || "")}</b><span>${esc(p.texto || "")}</span></div></div>`).join("");
+}
+let GAL_T = 0;
+const SC_COM = {
+  saudacao(slot){ const L = saudacoesAgora(); if (!L.length) return null; const s = L[(TVS.cycle * 2 + (slot || 0)) % L.length], n = agoraSP();
+    const t = esc(s.titulo || s.periodo), dt = `${DIASX[n.dow]} · ${n.dia} de ${MESX[n.mes].toLowerCase()}`;
+    return `<div class="cv-greet">${s.img ? `<div class="cv-bg" style="background-image:${imgCss(s.img)}"></div>` : `<span class="cv-orb" style="width:44vw;height:44vw;left:-8vw;top:-14vh;background:#ED2393"></span><span class="cv-orb" style="width:36vw;height:36vw;right:-6vw;bottom:-16vh;background:#FF9F43;animation-delay:-6s"></span><span class="cv-orb" style="width:22vw;height:22vw;left:40vw;top:46vh;background:#7B5CD6;opacity:.35;animation-delay:-3s"></span>`}
+      <span class="cv-date rv" style="--d:.2s">${dt}</span>
+      <h1 class="cv-title gt">${[...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("")}</h1>
+      ${s.texto ? `<p class="cv-msg rv" style="--d:1.1s">${esc(s.texto)}</p>` : ""}
+      <span class="cv-sign rv" style="--d:1.6s">OutletJet · VJR Soluções Industriais</span></div>`; },
+  comunicado(slot){ const L = progAgora(); if (!L.length) return null; const p = L[(TVS.cycle * 2 + (slot || 0)) % L.length], kick = `${ICONE_TIPO[p.tipo] || "📢"} ${esc(p.tipo)}`;
+    if (p.tipo === "Imagem" && p.img && !p.titulo && !p.texto) return `<div class="cv-full" style="background-image:${imgCss(p.img)}"></div>`;
+    return `<div class="cv-com ${p.img ? "" : "solo"}">${p.img ? `<div class="cv-img rv" style="--d:.2s;background-image:${imgCss(p.img)}"></div>` : ""}
+      <div class="cv-txt"><span class="kicker rv" style="--d:.3s">${kick}</span>${p.titulo ? `<h2 class="rv" style="--d:.5s">${esc(p.titulo)}</h2>` : ""}${p.texto ? `<p class="rv" style="--d:.8s">${esc(p.texto)}</p>` : ""}</div></div>`; },
+  galeria(){ const C = COMv(); if (!C || !C.config || C.config.galeria === false || !(C.galeria || []).length) return null;
+    const G = C.galeria, mx = Math.min(G.length, C.config.maxFotos || 8), ini = (TVS.cycle * mx) % G.length, L = Array.from({ length: mx }, (_, k) => G[(ini + k) % G.length]);
+    const cap = n => /^(img|dsc|whatsapp|screenshot|captura|foto|image|\d)/i.test(n || "") ? "" : n;
+    return `<div class="cv-gal" data-gal="${L.length}">${L.map((f, i) => `<div class="ph ${i ? "" : "on"}" style="background-image:${imgCss(f.url)}" data-cap="${esc(cap(f.nome))}"></div>`).join("")}
+      <div class="cap">${esc(cap(L[0].nome))}</div>${L.length > 1 ? `<div class="dots">${L.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`; },
+  mural(){ const C = COMv(); if (C && C.config && C.config.mural === false) return null; const L = conquistas().slice(0, 6); if (L.length < 2) return null;
+    return `<span class="kicker">Mural de conquistas</span><div class="hl" style="font-size:2.6em">O que a equipe já conquistou</div>
+      <div class="cv-mural">${L.map((m, i) => `<div class="cv-mc rv" style="--d:${.3 + i * .15}s;--c:${m.c}"><span class="ic">${m.ic}</span><span class="tg">${esc(m.tg)}</span><b>${esc(m.t)}</b><span>${esc(m.x || "")}</span></div>`).join("")}</div>`; }
+};
+/* tempo de tela próprio de algumas cenas */
+function durCena(id){ const C = COMv();
+  if (id === "galeria" && C) return Math.min(C.galeria.length, C.config.maxFotos || 8) * (C.config.segFoto || 7) * 1000;
+  if ((id === "comunicado" || id === "comunicado2") && C){ const L = progAgora(); if (L.length) return L[(TVS.cycle * 2 + (id === "comunicado2" ? 1 : 0)) % L.length].seg * 1000; }
+  if (id === "mural") return Math.max(cfg().sec, 14) * 1000;
+  return 0; }
+function iniciarGaleria(el){ const g = el.querySelector(".cv-gal"); if (!g) return; const ph = [...g.querySelectorAll(".ph")], dots = [...g.querySelectorAll(".dots i")], cap = g.querySelector(".cap"); if (ph.length < 2) return;
+  let i = 0; const seg = ((COMv() || {}).config || {}).segFoto || 7; clearInterval(GAL_T);
+  GAL_T = setInterval(() => { if (!g.isConnected) return clearInterval(GAL_T); ph[i].classList.remove("on"); dots[i]?.classList.remove("on"); i = (i + 1) % ph.length; ph[i].classList.add("on"); dots[i]?.classList.add("on"); cap.textContent = ph[i].dataset.cap; }, seg * 1000); }
 function renderShareMes(){
   let D = DATA, S = D.sellers, el = $("#shTab"); if (!el) return;
   const ate = Math.max(D.refM, D.ref, 0), meses = MES.slice(0, ate + 1).map((_, i) => i);
@@ -781,7 +900,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["aniversario","Aniversários da equipe"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:5, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -893,6 +1012,9 @@ const SC = {
         <div class="pav rv" style="--d:${d+.7}s;background:${x.s.color};--c:${x.s.color}">${esc(initials(x.s.name))}</div><div class="nm rv" style="--d:${d+.8}s">${esc(x.s.name)}</div>
         <div class="vl rv" style="--d:${d+.9}s">${cnt(x.v, "pct", d + .9)}</div><div class="pblock" style="--d:${d}s">${n}</div></div>` : "<div></div>").join("")}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:1.6vh;text-align:center">% de tudo o que foi faturado no ano</p>`; },
+  saudacao(){ return SC_COM.saudacao(0); }, saudacao2(){ const C = COMv(); return C && C.config && C.config.saudacaoMeio === false ? null : SC_COM.saudacao(1); },
+  comunicado(){ return SC_COM.comunicado(0); }, comunicado2(){ const L = progAgora(); return L.length > 1 ? SC_COM.comunicado(1) : null; },
+  galeria(){ return SC_COM.galeria(); }, mural(){ return SC_COM.mural(); },
   disputa(){ const D = duels(); if (!D.length) return null; const d = D[TVS.cycle % Math.min(3, D.length)], a = d.me.s, b = d.ab.s, max = Math.max(d.ab.v, 1);
     return `<div class="center" style="display:grid;gap:1vh"><span class="kicker" style="justify-self:center">${d.gap < .05 ? "A disputa está acirrada!" : "De olho na próxima posição"}</span>
       <div class="vs"><div class="side rv" style="--d:.2s"><div class="nm" style="color:${a.color}">${esc(a.name)}</div><span class="muted">${ordA(d.me.rank)} posição</span></div><div class="vsb">VS</div><div class="side rv" style="--d:.35s"><div class="nm" style="color:${b.color}">${esc(b.name)}</div><span class="muted">${ordA(d.ab.rank)} posição</span></div></div>
@@ -981,7 +1103,7 @@ function enter(el){
 function playScene(i){
   TVS.i = i; let html = SC[TVS.list[i]]();
   if (html === null){ buildList(); TVS.i = 0; html = SC[TVS.list[0]]() || SC.lider(); }
-  TVS.cur = { id: TVS.list[TVS.i], dur: cfg().sec * 1000 }; mount(html);
+  TVS.cur = { id: TVS.list[TVS.i], dur: durCena(TVS.list[TVS.i]) || cfg().sec * 1000 }; const el = mount(html); iniciarGaleria(el);
   const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>` : ""; }
 function playAnn(e){
   if (TVS.resume < 0 && TVS.cur && !TVS.cur.ann) TVS.resume = TVS.i;
