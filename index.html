@@ -202,6 +202,11 @@ body.gtv #gtv{display:block}body.gtv{overflow:hidden}
 #gtv canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#gtv .sc{transition:none}}
 </style>
+/* VJR em 2026 */
+.vjrhd{margin-top:26px;padding-top:18px;border-top:1px dashed var(--border, #E7E1DA)}
+.vjrtg{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface-2, #F4F0EB);padding:4px;border-radius:999px;width:max-content;max-width:100%;margin:2px 0 6px}
+.vjrtg button{border:0;background:transparent;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--muted, #6B635D);font-size:.85rem}
+.vjrtg button[aria-pressed="true"]{background:#4C7BF4;color:#fff}
 </head>
 <body>
 
@@ -1071,6 +1076,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   </div>
   <p class="hint" style="margin:14px 0 4px">Cenas da programação</p>
   <div id="cfgSlides"></div>
+  <label style="display:block;margin:10px 0">Ordem das cenas<select id="cfgOrdem" style="display:block;margin-top:4px;padding:6px;border-radius:8px"><option value="roteiros">Alternar roteiros a cada volta (5 ordens diferentes, sempre na mesma sequência)</option><option value="fixa">Sempre a mesma ordem</option></select></label>
   <label><input type="checkbox" id="cfgAuto"> Abrir direto na transmissão quando o site carregar</label>
   <p class="hint">Anúncios de virada entram sozinhos, sempre que a planilha mostrar uma ultrapassagem de verdade.</p>
   <div class="act"><button class="btn" type="button" id="cfgPreview">Ver prévia do anúncio</button><button class="btn" value="cancel" type="submit">Cancelar</button><button class="btn hot" value="ok" type="submit">Salvar</button></div>
@@ -1167,6 +1173,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
         ${kc("", "Serviços", brl(K.ser), "manutenções, contratos e instalações")}${kc("", "Máquinas vendidas", int(unid), "com NF-e emitida")}${kc("", "Melhor mês", best.i >= 0 ? MESX[best.i] : "—", best.i >= 0 ? "máquinas + insumos + serviços" : "")}</div>
       <div class="g2"><div class="pn"><h3>Faturamento mês a mês</h3><p class="sub">Máquinas (venda e aluguel), insumos e serviços por mês.</p><div class="cbox"><canvas id="e26m"></canvas></div></div>
         <div class="pn"><h3>Máquinas × insumos × serviços</h3><p class="sub">De onde vem o faturamento de 2026. Aluguel de máquina conta em máquinas; insumo de aluguel já está no valor do aluguel.</p><div class="cbox"><canvas id="e26c"></canvas></div></div></div>
+      ${vjrHtml()}
       <div class="g2b" style="grid-template-columns:1fr"><div class="pn"><h3>Ranking de vendas 2026</h3><p class="sub">Participação de cada vendedor no faturamento da empresa (em %).</p>
           <div style="display:grid;gap:12px;margin-top:6px">${L.map((x, i) => `<div style="display:grid;grid-template-columns:28px 34px minmax(0,1fr) minmax(0,1.6fr) 64px;gap:10px;align-items:center"><b style="font-family:Sora;color:var(--accent)">${i + 1}º</b><span class="ava" style="background:${G.cor[x.v]}">${esc(NOME[x.v][0])}</span><b>${esc(NOME[x.v])}</b><div class="bar"><i style="--w:${x.pct / top}"></i></div><b class="num" style="text-align:right">${pc(x.pct)}</b></div>`).join("")}</div></div></div>
       <p style="color:var(--faint);font-size:.8rem;margin-top:12px">Dados de ${new Date(G.geradoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. O quanto a empresa está perto da meta do ano aparece no placar e na transmissão (cenas “Faturamento da empresa” e “Ritmo da empresa”).</p>`;
@@ -1178,8 +1185,96 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
       charts.push(new Chart($("#e26c"), { type: "doughnut", data: { labels: ["Máquinas (venda + aluguel)", "Insumos", "Serviços"], datasets: [{ data: [K.maq, ins, K.ser], backgroundColor: ["#ED2393", "#FF9F43", "#4C7BF4"], borderWidth: 0 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.label}: ${brl(c.parsed)} (${tot3 ? pc(c.parsed / tot3) : "0%"})` } } } } }));
     }
+    vjrCharts();
     aniv();
     if (!feito) { feito = true; animarAoVer(el); }
+  }
+  /* ======================= VJR em 2026 (página e TV) ======================= */
+  const VJR_COR = { tec: "#4C7BF4", com: "#7B5CD6", ven: "#14B8A6", alu: "#F59AC6", at: "#FFB020", oj: "#ED2393" };
+  let vjrModo = { roda: "areas", gente: "vend" }, vjrCh = {};
+  function vjrDados() {
+    const C = window.OJ_CEN; if (!C || !C.empresas || !C.empresas.VJR) return null;
+    const E = C.empresas.VJR, O = C.empresas.OUTLETJET, z = i => (x => x || 0);
+    const com = E.SERVICOS_COM || MES.map(() => 0), tec = E.SERVICOS.map((v, i) => Math.max(0, v - (com[i] || 0)));
+    const mesV = (C.vjr && C.vjr.mes) || [], at = MES.map((_, i) => (mesV[i] && mesV[i].nS) || 0);
+    const S = a => a.reduce((t, x) => t + (x || 0), 0);
+    const reg = (C.servicos && C.servicos.registros) || [];
+    // tipos de serviço (quantidade e fatia do valor)
+    const tipos = {}; reg.forEach(r => { const k = r.cat || "Outros serviços"; const o = tipos[k] = tipos[k] || { n: 0, w: 0 }; o.n++; o.w += r.w || 0; });
+    // vendedores: fatia do valor dos serviços técnicos
+    const vend = {}; let semV = 0; reg.forEach(r => { if (!r.vend || r.vend === "Outros") { semV += r.w || 0; return; } vend[r.vend] = (vend[r.vend] || 0) + (r.w || 0); });
+    // técnicos: atendimentos (nota com dois técnicos conta para os dois)
+    const tecn = {}; let semT = 0; reg.forEach(r => { const t = (r.tec || "").trim(); if (!t) { semT++; return; } t.split("/").map(x => x.trim()).filter(Boolean).forEach(x => { const n = x[0] + x.slice(1).toLowerCase(); tecn[n] = (tecn[n] || 0) + 1; }); });
+    return { tec, com, ven: E.VENDAS, alu: E.LOCACOES, tot: E.TOTAL, oj: O.TOTAL, at, S, tipos, vend, semV, tecn, semT, nReg: reg.length, forn: (C.vjr && C.vjr.forn) || [] };
+  }
+  window.OJ_VJR = vjrDados;
+  const ultimoMes = D => { let u = -1; D.tot.forEach((v, i) => { if (v || D.oj[i]) u = i; }); return u; };
+  function vjrHtml() {
+    const D = vjrDados(); if (!D) return "";
+    const tot = D.S(D.tot), ate = ultimoMes(D), nAt = D.S(D.at), tecT = D.S(D.tec);
+    const btn = (grp, v, t) => `<button type="button" data-vjr="${grp}" data-v="${v}" aria-pressed="${vjrModo[grp] === v}">${t}</button>`;
+    return `<div class="vjrhd"><span class="eyebrow" style="color:#4C7BF4">VJR Soluções</span><h3 style="font:800 1.5rem Sora;margin:4px 0 2px">VJR em 2026</h3>
+        <p class="sub" style="margin:0">${brl(tot)} faturados até ${ate >= 0 ? MESX[ate].toLowerCase() : "agora"} · ${int(nAt)} atendimentos técnicos${nAt ? ` · média de ${brl(tecT / nAt)} por atendimento` : ""}.</p></div>
+      <div class="g2"><div class="pn"><h3>VJR mês a mês</h3><p class="sub">Serviços técnicos, comissões de fornecedores, vendas e aluguéis (barras) e quantidade de atendimentos (linha).</p><div class="cbox"><canvas id="vjrMes"></canvas></div></div>
+        <div class="pn"><h3>De onde vem o faturamento</h3><div class="vjrtg" role="group">${btn("roda", "areas", "Áreas")}${btn("roda", "tipos", "Tipos de serviço")}${btn("roda", "forn", "Fornecedores")}</div><p class="sub" id="vjrRodaNota"></p><div class="cbox"><canvas id="vjrRoda"></canvas></div></div></div>
+      <div class="g2"><div class="pn"><h3>OutletJet × VJR</h3><p class="sub">Faturamento das duas empresas mês a mês e a soma (linha).</p><div class="cbox"><canvas id="vjrOjv"></canvas></div></div>
+        <div class="pn"><h3>Quem faz a VJR</h3><div class="vjrtg" role="group">${btn("gente", "vend", "Vendedores (%)")}${btn("gente", "tec", "Técnicos (atendimentos)")}</div><p class="sub" id="vjrGenteNota"></p><div class="cbox"><canvas id="vjrGente"></canvas></div></div></div>`;
+  }
+  /* configurações dos gráficos (a TV usa as mesmas, com letras maiores) */
+  function vjrCfg(k, tv) {
+    const D = vjrDados(); if (!D) return null;
+    const fs = tv ? Math.round(Math.max(16, innerWidth / 80)) : 12, tick = { font: { size: fs } }, base = { responsive: true, maintainAspectRatio: false, animation: { duration: 700 } };
+    const leg = { labels: { usePointStyle: true, font: { size: fs }, color: tv ? "#E9E4DE" : undefined } }, grid = tv ? { color: "rgba(255,255,255,.08)" } : {};
+    if (tv) { tick.color = "#B8B0A9"; }
+    if (k === "vjrMes") return { type: "bar", data: { labels: MES, datasets: [
+        { label: "Serviços técnicos", data: D.tec, backgroundColor: VJR_COR.tec, borderRadius: 6, stack: "a", order: 2 },
+        { label: "Comissões de fornecedores", data: D.com, backgroundColor: VJR_COR.com, borderRadius: 6, stack: "a", order: 2 },
+        { label: "Vendas", data: D.ven, backgroundColor: VJR_COR.ven, borderRadius: 6, stack: "a", order: 2 },
+        { label: "Aluguéis", data: D.alu, backgroundColor: VJR_COR.alu, borderRadius: 6, stack: "a", order: 2 },
+        { type: "line", label: "Atendimentos", data: D.at, yAxisID: "y2", borderColor: VJR_COR.at, backgroundColor: VJR_COR.at, tension: .35, pointRadius: tv ? 5 : 3, borderWidth: tv ? 4 : 2.5, order: 1 }] },
+      options: Object.assign(base, { plugins: { legend: leg, tooltip: { callbacks: { label: c => c.dataset.yAxisID === "y2" ? ` Atendimentos: ${c.parsed.y}${c.parsed.y ? ` (média ${brl(D.tec[c.dataIndex] / c.parsed.y)})` : ""}` : ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: tick }, y: { stacked: true, beginAtZero: true, grid, ticks: Object.assign({ callback: brlK }, tick) }, y2: { position: "right", beginAtZero: true, grid: { display: false }, ticks: Object.assign({ precision: 0 }, tick), title: { display: !tv, text: "atendimentos" } } } }) };
+    if (k === "vjrOjv") return { type: "bar", data: { labels: MES, datasets: [
+        { label: "OutletJet", data: D.oj, backgroundColor: VJR_COR.oj, borderRadius: 6, order: 2 },
+        { label: "VJR", data: D.tot, backgroundColor: VJR_COR.tec, borderRadius: 6, order: 2 },
+        { type: "line", label: "OutletJet + VJR", data: D.oj.map((v, i) => (v || 0) + (D.tot[i] || 0) || null), borderColor: tv ? "#FFDB3C" : "#1E1B19", backgroundColor: tv ? "#FFDB3C" : "#1E1B19", tension: .35, pointRadius: tv ? 5 : 3, borderWidth: tv ? 4 : 2.5, order: 1 }] },
+      options: Object.assign(base, { plugins: { legend: leg, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}`, afterBody: it => { const i = it[0].dataIndex, t = (D.oj[i] || 0) + (D.tot[i] || 0); return t ? `VJR = ${pc((D.tot[i] || 0) / t)} do mês` : ""; } } } },
+        scales: { x: { grid: { display: false }, ticks: tick }, y: { beginAtZero: true, grid, ticks: Object.assign({ callback: brlK }, tick) } } }) };
+    if (k === "vjrRoda") {
+      const m = vjrModo.roda; let lab, val, cor, nota, fmt;
+      if (m === "areas") { lab = ["Serviços técnicos", "Comissões de fornecedores", "Vendas", "Aluguéis"]; val = [D.S(D.tec), D.S(D.com), D.S(D.ven), D.S(D.alu)]; cor = [VJR_COR.tec, VJR_COR.com, VJR_COR.ven, VJR_COR.alu]; const t = D.S(val); fmt = v => `${brl(v)} (${t ? pc(v / t) : "0%"})`; nota = "Faturamento da VJR em 2026 por área (planilha de metas)."; }
+      else if (m === "tipos") { const L = Object.entries(D.tipos).sort((a, b) => b[1].n - a[1].n); lab = L.map(x => x[0]); val = L.map(x => x[1].n); cor = ["#4C7BF4", "#14B8A6", "#FFB020", "#ED2393", "#7B5CD6", "#94A3B8"]; fmt = (v, i) => `${v} atendimentos · ${pc(L[i][1].w)} do valor`; nota = `${D.nReg} notas de serviço técnico, por tipo (quantidade).`; }
+      else { const L = D.forn.filter(f => f.w > 0); lab = L.map(f => f.nome); val = L.map(f => f.w); cor = ["#7B5CD6", "#ED2393", "#14B8A6", "#FFB020"]; fmt = (v, i) => `${pc(v)} do faturamento da VJR · ${L[i].n} notas${L[i].feira ? ` (${L[i].feira} de feira)` : ""}`; nota = "Comissões e rateio de feira pagos por cada fornecedor (em % do faturamento da VJR)."; }
+      return { nota, type: "doughnut", data: { labels: lab, datasets: [{ data: val, backgroundColor: cor, borderWidth: 0 }] },
+        options: Object.assign(base, { cutout: "62%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, font: { size: fs }, color: tv ? "#E9E4DE" : undefined } }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmt(c.parsed, c.dataIndex)}` } } } }) };
+    }
+    if (k === "vjrGente") {
+      const m = vjrModo.gente; let L, nota, fmt, cor;
+      if (m === "vend") { L = Object.entries(D.vend).sort((a, b) => b[1] - a[1]); fmt = v => pc(v); cor = L.map(x => ({ Deisiane: "#ED2393", Vladimir: "#2446A6", Liliane: "#7B5CD6", Gustavo: "#14B8A6", Joubert: "#FF9F43" })[x[0]] || "#94A3B8");
+        nota = `Fatia de cada vendedor no valor dos serviços técnicos da VJR.${D.semV > .0005 ? ` ${pc(D.semV)} sem vendedor na nota.` : ""}`; }
+      else { L = Object.entries(D.tecn).sort((a, b) => b[1] - a[1]); fmt = v => `${v} atendimentos`; cor = L.map(() => VJR_COR.tec);
+        nota = `Atendimentos por técnico (nota com dois técnicos conta para os dois).${D.semT ? ` ${D.semT} de ${D.nReg} notas sem técnico informado.` : ""}`; }
+      return { nota, type: "bar", data: { labels: L.map(x => x[0]), datasets: [{ data: L.map(x => x[1]), backgroundColor: cor, borderRadius: 8, barThickness: tv ? 34 : 18 }] },
+        options: Object.assign(base, { indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt(c.parsed.x)}` } } },
+          scales: { x: { beginAtZero: true, grid, ticks: Object.assign({ callback: v => m === "vend" ? pc(v) : v, precision: 0 }, tick) }, y: { grid: { display: false }, ticks: tick } } }) };
+    }
+    return null;
+  }
+  window.OJ_VJR_CFG = vjrCfg;
+  function vjrDesenha(id) {
+    const el = $("#" + id); if (!el || typeof Chart === "undefined") return;
+    const c = vjrCfg(id, false); if (!c) return;
+    if (c.nota) { const n = $("#" + id + "Nota"); if (n) n.textContent = c.nota; delete c.nota; }
+    if (vjrCh[id]) vjrCh[id].destroy(); vjrCh[id] = new Chart(el, c);
+  }
+  function vjrCharts() {
+    if (!$("#vjrMes")) return;
+    ["vjrMes", "vjrRoda", "vjrOjv", "vjrGente"].forEach(vjrDesenha);
+    document.querySelectorAll("[data-vjr]").forEach(b => b.onclick = () => {
+      vjrModo[b.dataset.vjr] = b.dataset.v;
+      document.querySelectorAll(`[data-vjr="${b.dataset.vjr}"]`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      vjrDesenha(b.dataset.vjr === "roda" ? "vjrRoda" : "vjrGente");
+    });
   }
   /* aniversário do dia em destaque no topo */
   function aniv() {
@@ -1676,7 +1771,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -1765,6 +1860,14 @@ const SC = {
       <div class="race" style="margin-top:3vh;gap:2.2vh">${T.topCli.map((c, i) => `<div class="cli rv" style="--d:${.3 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(c.name)}</span><div class="trk"><i data-w="${c.share / top * 100}" style="background:var(--grad)"></i></div><b style="text-align:right">${cnt(c.share, "pct", .5 + i * .15)}</b></div>`).join("")}</div>
       <div class="rv" style="--d:1.6s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:4vh"><span class="pill" style="font-size:1.2em">Esses ${T.topCli.length} somam ${pctA(soma)} do faturamento</span>${T.cli && !DATA.empresa ? `<span class="pill" style="font-size:1.2em">${pctA(T.ativos / T.cli)} da carteira já comprou</span>` : ""}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:2vh;text-align:center">% = parte do faturamento da empresa no ano</p>`; },
+  vjrmes(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const t = D.S(D.tot), n = D.S(D.at), tec = D.S(D.tec);
+    return `<span class="kicker">VJR Soluções · 2026</span><div class="hl" style="font-size:2.4em">VJR mês a mês</div>
+      <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">${brl(t)} no ano</span><span class="pill" style="font-size:1.15em">${n} atendimentos técnicos</span>${n ? `<span class="pill" style="font-size:1.15em">média de ${brl(tec / n)} por atendimento</span>` : ""}</div>
+      <div class="chartbox" style="height:54vh"><canvas data-chart="vjrMes"></canvas></div>`; },
+  ojvjr(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const oj = D.S(D.oj), vj = D.S(D.tot), t = oj + vj; if (!t) return null;
+    return `<span class="kicker">As duas empresas</span><div class="hl" style="font-size:2.4em">OutletJet × VJR em ${ANO()}</div>
+      <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">OutletJet ${brl(oj)} · ${pctA(oj / t)}</span><span class="pill" style="font-size:1.15em">VJR ${brl(vj)} · ${pctA(vj / t)}</span><span class="pill" style="font-size:1.15em">Juntas ${brl(t)}</span></div>
+      <div class="chartbox" style="height:54vh"><canvas data-chart="vjrOjv"></canvas></div>`; },
   servicosClientes(){ const C = window.OJ_CEN; const R = C && C.servicos && C.servicos.registros; if (!R || !R.length) return null;
     const nm = {}; (C.clientes || []).forEach(c => { if (c.id) nm[c.id] = c.nome; }); const g = {};
     R.forEach(x => { if (ANO() && x.d && !String(x.d).startsWith(String(ANO()))) return; const k = x.id || x.cli; if (!k) return; const o = g[k] || (g[k] = { name: nm[x.id] || x.cli, n: 0, w: 0 }); o.n++; o.w += x.w || 0; });
@@ -1868,7 +1971,38 @@ function annStage(el, n){
   if (n === 2) setTimeout(() => { const w = el.querySelector("#cw"), o = el.querySelector("#co"); if (w && o){ w.style.top = "0"; o.style.top = "15vh"; w.querySelector(".p").textContent = w.dataset.n; o.querySelector(".p").textContent = o.dataset.n; } }, 1200); }
 
 /* ---------- motor da transmissão ---------- */
-function buildList(){ const c = cfg(); TVS.list = SCENES.map(s => s[0]).filter(id => c.slides.includes(id) && SC[id]() !== null); if (!TVS.list.length) TVS.list = ["lider"]; }
+/* Roteiros: a cada volta completa a TV usa uma ordem diferente (sempre a mesma sequência de roteiros, nada aleatório).
+   Toda volta mostra todas as telas ligadas, uma vez cada; abre sempre com saudação/aniversários/comunicados. */
+const GRUPOS = {
+  abertura: ["saudacao","aniversario","comunicado"],
+  ranking: ["lider","podio","podiofat","disputa","ranking","rank2026","crescimento","destaque","meta","evolucao","numeros"],
+  mes: ["mesatual","anotodo"],
+  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","empresaClientes","servicosClientes"],
+  pausa: ["mural","galeria","saudacao2","comunicado2"]
+};
+function roteiroSeq(L, ordem, inverte){
+  const pega = g => GRUPOS[g].filter(id => L.includes(id)), usados = new Set(), out = [], pausas = pega("pausa");
+  const add = a => a.forEach(id => { if (!usados.has(id)){ usados.add(id); out.push(id); } });
+  add(pega("abertura"));
+  ordem.forEach((g, k) => { let b = pega(g); if (inverte && inverte.includes(g)) b = b.slice().reverse(); add(b); if (pausas[k]) add([pausas[k]]); });
+  add(pausas); add(L.filter(id => !usados.has(id))); return out; }
+function roteiroMix(L){
+  const pega = g => GRUPOS[g].filter(id => L.includes(id)), filas = [pega("ranking"), pega("mes"), pega("empresa")], pausas = pega("pausa"), out = [], usados = new Set();
+  const add = id => { if (!usados.has(id)){ usados.add(id); out.push(id); } };
+  pega("abertura").forEach(add); let n = 0;
+  while (filas.some(f => f.length)) filas.forEach(f => { if (f.length){ add(f.shift()); if (++n % 4 === 0 && pausas.length) add(pausas.shift()); } });
+  pausas.forEach(add); L.forEach(add); return out; }
+const ROTEIROS = [
+  { nome: "Clássico", f: L => L },
+  { nome: "Empresa primeiro", f: L => roteiroSeq(L, ["empresa","mes","ranking"]) },
+  { nome: "Mês em foco", f: L => roteiroSeq(L, ["mes","ranking","empresa"], ["ranking"]) },
+  { nome: "Intercalado", f: L => roteiroMix(L) },
+  { nome: "Ranking primeiro", f: L => roteiroSeq(L, ["ranking","empresa","mes"], ["empresa"]) }
+];
+function buildList(){ const c = cfg(), base = SCENES.map(s => s[0]).filter(id => c.slides.includes(id) && SC[id]() !== null);
+  const r = c.ordem === "fixa" ? ROTEIROS[0] : ROTEIROS[TVS.cycle % ROTEIROS.length];
+  TVS.roteiro = r.nome; TVS.list = r.f(base); if (!TVS.list.length) TVS.list = ["lider"]; }
+window.OJ_TV = { estado: () => TVS, montar: buildList };
 function mount(html, cls){
   const stage = $("#stage");
   stage.querySelectorAll(".scene:not(.out)").forEach(o => { o.classList.remove("in"); o.classList.add("out"); setTimeout(() => o.remove(), 800); });
@@ -1880,7 +2014,7 @@ function enter(el){
   countUps(el);
   setTimeout(() => { el.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%"); el.querySelectorAll("[data-l]").forEach(b => b.style.left = b.dataset.l + "%");
     el.querySelectorAll("[data-h]").forEach(b => b.style.height = Math.max(2, b.dataset.h) + "%"); el.querySelectorAll("[data-p]").forEach(g => g.style.setProperty("--p", g.dataset.p)); }, 450);
-  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : k === "cat26" ? cfgCat26(true) : k === "m26" ? cfgM26(true) : cfgEvol(true);
+  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k.indexOf("vjr") === 0 ? window.OJ_VJR_CFG(k, true) : k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : k === "cat26" ? cfgCat26(true) : k === "m26" ? cfgM26(true) : cfgEvol(true);
     if (k === "evol") c.options.animation = { x:{ type:"number", easing:"linear", duration:180, from:NaN, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 }, y:{ type:"number", easing:"linear", duration:180, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 } };
     else if (k === "part" || k === "cat26") c.options.animation = { animateRotate:true, duration:1800 }; else c.options.animation = { duration:1600, easing:"easeOutQuart" };
     c.options.plugins.legend.labels.font.size = Math.round(Math.max(16, innerWidth / 80));
@@ -1889,7 +2023,7 @@ function playScene(i){
   TVS.i = i; let html = SC[TVS.list[i]]();
   if (html === null){ buildList(); TVS.i = 0; html = SC[TVS.list[0]]() || SC.lider(); }
   TVS.cur = { id: TVS.list[TVS.i], dur: durCena(TVS.list[TVS.i]) || cfg().sec * 1000 }; const el = mount(html); iniciarGaleria(el);
-  const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>` : ""; }
+  const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>${cfg().ordem !== "fixa" && TVS.roteiro ? ` <span style="opacity:.55">· roteiro “${esc(TVS.roteiro)}” (${TVS.i + 1}/${TVS.list.length})</span>` : ""}` : ""; }
 function playAnn(e){
   if (TVS.resume < 0 && TVS.cur && !TVS.cur.ann) TVS.resume = TVS.i;
   TVS.cur = { ann: e, dur: ANN_DUR * 1000 }; TVS.stage = -1; mount(annHTML(e), "ann");
@@ -1937,14 +2071,14 @@ $("#tvPause").addEventListener("click", () => setPause(!TVS.paused));
 document.addEventListener("keydown", e => { if (!document.body.classList.contains("tv") || $("#cfg").open) return;
   if (e.key === "ArrowRight") next(1); else if (e.key === "ArrowLeft") next(-1); else if (e.key === " "){ e.preventDefault(); setPause(!TVS.paused); }
   else if (e.key === "Escape" && !document.fullscreenElement) exitTV(); else if (e.key.toLowerCase() === "f") fullscreen(); else if (DEMO && e.key.toLowerCase() === "m") demoStep(); });
-$("#tvCfg").addEventListener("click", () => { const c = cfg(); $("#cfgSec").value = c.sec; $("#cfgRef").value = DEMO ? c.demoStep : c.refresh; $("#cfgAuto").checked = c.auto;
+$("#tvCfg").addEventListener("click", () => { const c = cfg(); $("#cfgSec").value = c.sec; $("#cfgRef").value = DEMO ? c.demoStep : c.refresh; $("#cfgAuto").checked = c.auto; $("#cfgOrdem").value = c.ordem === "fixa" ? "fixa" : "roteiros";
   $("#cfgSlides").innerHTML = SCENES.map(([id, n]) => `<label><input type="checkbox" value="${id}" ${c.slides.includes(id) ? "checked" : ""}> ${n}</label>`).join("");
   setPause(true); try{ $("#cfg").showModal(); }catch(_){} });
 $("#cfgPreview").addEventListener("click", () => { const st = standings(); $("#cfg").close("cancel");
   if (st.length < 2) return; playAnn({ type:"lideranca", who: st[1].s.name, over: st[0].s.name, rank:1, wPrev:2, oPrev:1, oNow:2, preview:true, key:"preview" }); });
 $("#cfg").addEventListener("close", () => { if ($("#cfg").returnValue === "ok"){
     const slides = [...document.querySelectorAll("#cfgSlides input:checked")].map(i => i.value), c = cfg(), v = Math.max(1, +$("#cfgRef").value || 5);
-    store.set("tvcfg2", { known: SCENES.map(s => s[0]), sec: Math.max(5, +$("#cfgSec").value || 10), refresh: DEMO ? c.refresh : v, demoStep: DEMO ? Math.max(10, v) : c.demoStep, auto: $("#cfgAuto").checked, slides: slides.length ? slides : ["lider"] });
+    store.set("tvcfg2", { known: SCENES.map(s => s[0]), sec: Math.max(5, +$("#cfgSec").value || 10), refresh: DEMO ? c.refresh : v, demoStep: DEMO ? Math.max(10, v) : c.demoStep, auto: $("#cfgAuto").checked, ordem: $("#cfgOrdem").value, slides: slides.length ? slides : ["lider"] });
     schedule(); if (document.body.classList.contains("tv") && !TVS.cur?.ann){ buildList(); playScene(0); } }
   setPause(false); });
 $("#setup").addEventListener("close", () => { if ($("#setup").returnValue !== "ok") return;

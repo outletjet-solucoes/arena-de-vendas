@@ -421,6 +421,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   </div>
   <p class="hint" style="margin:14px 0 4px">Cenas da programação</p>
   <div id="cfgSlides"></div>
+  <label style="display:block;margin:10px 0">Ordem das cenas<select id="cfgOrdem" style="display:block;margin-top:4px;padding:6px;border-radius:8px"><option value="roteiros">Alternar roteiros a cada volta (5 ordens diferentes, sempre na mesma sequência)</option><option value="fixa">Sempre a mesma ordem</option></select></label>
   <label><input type="checkbox" id="cfgAuto"> Abrir direto na transmissão quando o site carregar</label>
   <p class="hint">Anúncios de virada entram sozinhos, sempre que a planilha mostrar uma ultrapassagem de verdade.</p>
   <div class="act"><button class="btn" type="button" id="cfgPreview">Ver prévia do anúncio</button><button class="btn" value="cancel" type="submit">Cancelar</button><button class="btn hot" value="ok" type="submit">Salvar</button></div>
@@ -900,7 +901,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -989,6 +990,14 @@ const SC = {
       <div class="race" style="margin-top:3vh;gap:2.2vh">${T.topCli.map((c, i) => `<div class="cli rv" style="--d:${.3 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(c.name)}</span><div class="trk"><i data-w="${c.share / top * 100}" style="background:var(--grad)"></i></div><b style="text-align:right">${cnt(c.share, "pct", .5 + i * .15)}</b></div>`).join("")}</div>
       <div class="rv" style="--d:1.6s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:4vh"><span class="pill" style="font-size:1.2em">Esses ${T.topCli.length} somam ${pctA(soma)} do faturamento</span>${T.cli && !DATA.empresa ? `<span class="pill" style="font-size:1.2em">${pctA(T.ativos / T.cli)} da carteira já comprou</span>` : ""}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:2vh;text-align:center">% = parte do faturamento da empresa no ano</p>`; },
+  vjrmes(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const t = D.S(D.tot), n = D.S(D.at), tec = D.S(D.tec);
+    return `<span class="kicker">VJR Soluções · 2026</span><div class="hl" style="font-size:2.4em">VJR mês a mês</div>
+      <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">${brl(t)} no ano</span><span class="pill" style="font-size:1.15em">${n} atendimentos técnicos</span>${n ? `<span class="pill" style="font-size:1.15em">média de ${brl(tec / n)} por atendimento</span>` : ""}</div>
+      <div class="chartbox" style="height:54vh"><canvas data-chart="vjrMes"></canvas></div>`; },
+  ojvjr(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const oj = D.S(D.oj), vj = D.S(D.tot), t = oj + vj; if (!t) return null;
+    return `<span class="kicker">As duas empresas</span><div class="hl" style="font-size:2.4em">OutletJet × VJR em ${ANO()}</div>
+      <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">OutletJet ${brl(oj)} · ${pctA(oj / t)}</span><span class="pill" style="font-size:1.15em">VJR ${brl(vj)} · ${pctA(vj / t)}</span><span class="pill" style="font-size:1.15em">Juntas ${brl(t)}</span></div>
+      <div class="chartbox" style="height:54vh"><canvas data-chart="vjrOjv"></canvas></div>`; },
   servicosClientes(){ const C = window.OJ_CEN; const R = C && C.servicos && C.servicos.registros; if (!R || !R.length) return null;
     const nm = {}; (C.clientes || []).forEach(c => { if (c.id) nm[c.id] = c.nome; }); const g = {};
     R.forEach(x => { if (ANO() && x.d && !String(x.d).startsWith(String(ANO()))) return; const k = x.id || x.cli; if (!k) return; const o = g[k] || (g[k] = { name: nm[x.id] || x.cli, n: 0, w: 0 }); o.n++; o.w += x.w || 0; });
@@ -1092,7 +1101,38 @@ function annStage(el, n){
   if (n === 2) setTimeout(() => { const w = el.querySelector("#cw"), o = el.querySelector("#co"); if (w && o){ w.style.top = "0"; o.style.top = "15vh"; w.querySelector(".p").textContent = w.dataset.n; o.querySelector(".p").textContent = o.dataset.n; } }, 1200); }
 
 /* ---------- motor da transmissão ---------- */
-function buildList(){ const c = cfg(); TVS.list = SCENES.map(s => s[0]).filter(id => c.slides.includes(id) && SC[id]() !== null); if (!TVS.list.length) TVS.list = ["lider"]; }
+/* Roteiros: a cada volta completa a TV usa uma ordem diferente (sempre a mesma sequência de roteiros, nada aleatório).
+   Toda volta mostra todas as telas ligadas, uma vez cada; abre sempre com saudação/aniversários/comunicados. */
+const GRUPOS = {
+  abertura: ["saudacao","aniversario","comunicado"],
+  ranking: ["lider","podio","podiofat","disputa","ranking","rank2026","crescimento","destaque","meta","evolucao","numeros"],
+  mes: ["mesatual","anotodo"],
+  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","empresaClientes","servicosClientes"],
+  pausa: ["mural","galeria","saudacao2","comunicado2"]
+};
+function roteiroSeq(L, ordem, inverte){
+  const pega = g => GRUPOS[g].filter(id => L.includes(id)), usados = new Set(), out = [], pausas = pega("pausa");
+  const add = a => a.forEach(id => { if (!usados.has(id)){ usados.add(id); out.push(id); } });
+  add(pega("abertura"));
+  ordem.forEach((g, k) => { let b = pega(g); if (inverte && inverte.includes(g)) b = b.slice().reverse(); add(b); if (pausas[k]) add([pausas[k]]); });
+  add(pausas); add(L.filter(id => !usados.has(id))); return out; }
+function roteiroMix(L){
+  const pega = g => GRUPOS[g].filter(id => L.includes(id)), filas = [pega("ranking"), pega("mes"), pega("empresa")], pausas = pega("pausa"), out = [], usados = new Set();
+  const add = id => { if (!usados.has(id)){ usados.add(id); out.push(id); } };
+  pega("abertura").forEach(add); let n = 0;
+  while (filas.some(f => f.length)) filas.forEach(f => { if (f.length){ add(f.shift()); if (++n % 4 === 0 && pausas.length) add(pausas.shift()); } });
+  pausas.forEach(add); L.forEach(add); return out; }
+const ROTEIROS = [
+  { nome: "Clássico", f: L => L },
+  { nome: "Empresa primeiro", f: L => roteiroSeq(L, ["empresa","mes","ranking"]) },
+  { nome: "Mês em foco", f: L => roteiroSeq(L, ["mes","ranking","empresa"], ["ranking"]) },
+  { nome: "Intercalado", f: L => roteiroMix(L) },
+  { nome: "Ranking primeiro", f: L => roteiroSeq(L, ["ranking","empresa","mes"], ["empresa"]) }
+];
+function buildList(){ const c = cfg(), base = SCENES.map(s => s[0]).filter(id => c.slides.includes(id) && SC[id]() !== null);
+  const r = c.ordem === "fixa" ? ROTEIROS[0] : ROTEIROS[TVS.cycle % ROTEIROS.length];
+  TVS.roteiro = r.nome; TVS.list = r.f(base); if (!TVS.list.length) TVS.list = ["lider"]; }
+window.OJ_TV = { estado: () => TVS, montar: buildList };
 function mount(html, cls){
   const stage = $("#stage");
   stage.querySelectorAll(".scene:not(.out)").forEach(o => { o.classList.remove("in"); o.classList.add("out"); setTimeout(() => o.remove(), 800); });
@@ -1104,7 +1144,7 @@ function enter(el){
   countUps(el);
   setTimeout(() => { el.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%"); el.querySelectorAll("[data-l]").forEach(b => b.style.left = b.dataset.l + "%");
     el.querySelectorAll("[data-h]").forEach(b => b.style.height = Math.max(2, b.dataset.h) + "%"); el.querySelectorAll("[data-p]").forEach(g => g.style.setProperty("--p", g.dataset.p)); }, 450);
-  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : k === "cat26" ? cfgCat26(true) : k === "m26" ? cfgM26(true) : cfgEvol(true);
+  const cv = el.querySelector("canvas[data-chart]"); if (cv && hasChart()){ const k = cv.dataset.chart, c = k.indexOf("vjr") === 0 ? window.OJ_VJR_CFG(k, true) : k === "part" ? cfgPart(true) : k === "emp" ? cfgEmp(true) : k === "cat26" ? cfgCat26(true) : k === "m26" ? cfgM26(true) : cfgEvol(true);
     if (k === "evol") c.options.animation = { x:{ type:"number", easing:"linear", duration:180, from:NaN, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 }, y:{ type:"number", easing:"linear", duration:180, delay:ctx => ctx.type === "data" ? ctx.index * 180 + ctx.datasetIndex * 60 : 0 } };
     else if (k === "part" || k === "cat26") c.options.animation = { animateRotate:true, duration:1800 }; else c.options.animation = { duration:1600, easing:"easeOutQuart" };
     c.options.plugins.legend.labels.font.size = Math.round(Math.max(16, innerWidth / 80));
@@ -1113,7 +1153,7 @@ function playScene(i){
   TVS.i = i; let html = SC[TVS.list[i]]();
   if (html === null){ buildList(); TVS.i = 0; html = SC[TVS.list[0]]() || SC.lider(); }
   TVS.cur = { id: TVS.list[TVS.i], dur: durCena(TVS.list[TVS.i]) || cfg().sec * 1000 }; const el = mount(html); iniciarGaleria(el);
-  const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>` : ""; }
+  const nx = SCENES.find(s => s[0] === TVS.list[(TVS.i + 1) % TVS.list.length]); $("#tvNextUp").innerHTML = nx ? `A seguir: <b>${esc(nx[1])}</b>${cfg().ordem !== "fixa" && TVS.roteiro ? ` <span style="opacity:.55">· roteiro “${esc(TVS.roteiro)}” (${TVS.i + 1}/${TVS.list.length})</span>` : ""}` : ""; }
 function playAnn(e){
   if (TVS.resume < 0 && TVS.cur && !TVS.cur.ann) TVS.resume = TVS.i;
   TVS.cur = { ann: e, dur: ANN_DUR * 1000 }; TVS.stage = -1; mount(annHTML(e), "ann");
@@ -1161,14 +1201,14 @@ $("#tvPause").addEventListener("click", () => setPause(!TVS.paused));
 document.addEventListener("keydown", e => { if (!document.body.classList.contains("tv") || $("#cfg").open) return;
   if (e.key === "ArrowRight") next(1); else if (e.key === "ArrowLeft") next(-1); else if (e.key === " "){ e.preventDefault(); setPause(!TVS.paused); }
   else if (e.key === "Escape" && !document.fullscreenElement) exitTV(); else if (e.key.toLowerCase() === "f") fullscreen(); else if (DEMO && e.key.toLowerCase() === "m") demoStep(); });
-$("#tvCfg").addEventListener("click", () => { const c = cfg(); $("#cfgSec").value = c.sec; $("#cfgRef").value = DEMO ? c.demoStep : c.refresh; $("#cfgAuto").checked = c.auto;
+$("#tvCfg").addEventListener("click", () => { const c = cfg(); $("#cfgSec").value = c.sec; $("#cfgRef").value = DEMO ? c.demoStep : c.refresh; $("#cfgAuto").checked = c.auto; $("#cfgOrdem").value = c.ordem === "fixa" ? "fixa" : "roteiros";
   $("#cfgSlides").innerHTML = SCENES.map(([id, n]) => `<label><input type="checkbox" value="${id}" ${c.slides.includes(id) ? "checked" : ""}> ${n}</label>`).join("");
   setPause(true); try{ $("#cfg").showModal(); }catch(_){} });
 $("#cfgPreview").addEventListener("click", () => { const st = standings(); $("#cfg").close("cancel");
   if (st.length < 2) return; playAnn({ type:"lideranca", who: st[1].s.name, over: st[0].s.name, rank:1, wPrev:2, oPrev:1, oNow:2, preview:true, key:"preview" }); });
 $("#cfg").addEventListener("close", () => { if ($("#cfg").returnValue === "ok"){
     const slides = [...document.querySelectorAll("#cfgSlides input:checked")].map(i => i.value), c = cfg(), v = Math.max(1, +$("#cfgRef").value || 5);
-    store.set("tvcfg2", { known: SCENES.map(s => s[0]), sec: Math.max(5, +$("#cfgSec").value || 10), refresh: DEMO ? c.refresh : v, demoStep: DEMO ? Math.max(10, v) : c.demoStep, auto: $("#cfgAuto").checked, slides: slides.length ? slides : ["lider"] });
+    store.set("tvcfg2", { known: SCENES.map(s => s[0]), sec: Math.max(5, +$("#cfgSec").value || 10), refresh: DEMO ? c.refresh : v, demoStep: DEMO ? Math.max(10, v) : c.demoStep, auto: $("#cfgAuto").checked, ordem: $("#cfgOrdem").value, slides: slides.length ? slides : ["lider"] });
     schedule(); if (document.body.classList.contains("tv") && !TVS.cur?.ann){ buildList(); playScene(0); } }
   setPause(false); });
 $("#setup").addEventListener("close", () => { if ($("#setup").returnValue !== "ok") return;
