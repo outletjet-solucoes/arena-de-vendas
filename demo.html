@@ -710,16 +710,15 @@ function cfgPart(dark){ const S = DATA.sellers, none = DATA.team.total === 0, to
 function servM26(){ const E = window.OJ_CEN && window.OJ_CEN.empresas; return E ? E.OUTLETJET.SERVICOS.map((v, i) => v + E.VJR.SERVICOS[i]) : null; }
 /* máquinas (venda + aluguel), insumos (venda; insumo de aluguel já está no valor do aluguel) e serviços, mês a mês */
 function cats26(){ const C = window.OJ_CATS && window.OJ_CATS(); if (C) return C; const d = window.OJ_G, m = (a, i) => a.filter(x => +x.data.slice(5, 7) === i + 1).reduce((t, x) => t + x.valor, 0), z = MES.map(() => 0);
-  return { maqVenda: MES.map((_, i) => m(d.maquinas, i)), maqAlug: z, ins: MES.map((_, i) => m(d.insumos, i)), ser: z, insAlug: z, temCen: false }; }
-function cfgCat26(dark){ const c = cats26(), s = a => a.reduce((t, x) => t + (x || 0), 0), v = [s(c.maqVenda) + s(c.maqAlug), s(c.ins)].concat(c.temCen ? [s(c.ser)] : []), t = v.reduce((a, x) => a + x, 0) || 1;
-  return { type:"doughnut", data:{ labels:["Máquinas","Insumos"].concat(c.temCen ? ["Serviços"] : []), datasets:[{ data:v, backgroundColor:["#ED2393","#FF9F43","#4C7BF4"], borderColor:"#0B0A0A", borderWidth:4 }] },
+  return { temCen: false, series: [{ id: "maq", label: "Máquinas", cor: "#ED2393", data: MES.map((_, i) => m(d.maquinas, i)) }, { id: "ins", label: "Insumos", cor: "#FF9F43", data: MES.map((_, i) => m(d.insumos, i)) }], maqDir: z }; }
+function cfgCat26(dark){ const c = cats26(), s = a => a.reduce((t, x) => t + (x || 0), 0), v = c.series.map(x => s(x.data)), t = v.reduce((a, x) => a + x, 0) || 1;
+  return { type:"doughnut", data:{ labels:c.series.map(x => x.label), datasets:[{ data:v, backgroundColor:c.series.map(x => x.cor), borderColor:"#0B0A0A", borderWidth:4 }] },
     options:{ responsive:true, maintainAspectRatio:false, cutout:"60%", events:[], plugins:{ legend:{ position:"bottom", labels:{ color:"#F8F6F3", font:{ size:Math.round(Math.max(16, innerWidth / 80)), weight:"600" }, usePointStyle:true,
       generateLabels: ch => ch.data.labels.map((l, i) => ({ text:`${l}  ${pctA(v[i] / t)}`, fillStyle:ch.data.datasets[0].backgroundColor[i], strokeStyle:"transparent", fontColor:"#F8F6F3", pointStyle:"circle", index:i })) } }, tooltip:{ enabled:false } } } }; }
 function cfgM26(dark){ const c = cats26(), o = baseOpts(dark);
   o.scales.x.stacked = o.scales.y.stacked = true; o.events = []; o.plugins.tooltip = { enabled:false };
   o.scales.y.ticks.callback = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits:1 }) + " mi" : "R$ " + Math.round(v / 1000) + " mil";
-  const ds = [{ label:"Máquinas · venda", data:c.maqVenda, backgroundColor:"#ED2393", borderRadius:8 }].concat(c.temCen ? [{ label:"Máquinas · aluguel", data:c.maqAlug, backgroundColor:"#F59AC6", borderRadius:8 }] : [],
-    [{ label:"Insumos", data:c.ins, backgroundColor:"#FF9F43", borderRadius:8 }], c.temCen ? [{ label:"Serviços", data:c.ser, backgroundColor:"#4C7BF4", borderRadius:8 }] : []);
+  const ds = c.series.map(x => ({ label:x.label, data:x.data, backgroundColor:x.cor, borderRadius:8 }));
   return { type:"bar", data:{ labels:MES, datasets:ds }, options:o }; }
 function cfgEmp(dark){ const T = DATA.team, lim = DATA.ref, o = baseOpts(dark);
   const short = v => "R$ " + (v >= 1e6 ? (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2}) + " mi" : Math.round(v/1000).toLocaleString("pt-BR") + " mil");
@@ -912,7 +911,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"],["fornKoretech","Meta Koretech"],["fornCodeline","Meta Codeline"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Vendas da equipe (meta da empresa)"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"],["fornKoretech","Meta Koretech"],["fornCodeline","Meta Codeline"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -954,14 +953,14 @@ const SC = {
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(ins + maq, "brl", .4, 2400)}</div><p class="rv muted" style="--d:.8s;font-size:1.4em;margin-top:1.4vh">faturados com máquinas e insumos</p></div>
       <div class="kpis3" style="grid-template-columns:1fr">${[["Máquinas", cnt(maq, "brl", .6)], ["Insumos", cnt(ins, "brl", .8)], ["Máquinas vendidas", cnt(un, "int", 1)]].map(([a, b], i) => `<div class="kb rv" style="--d:${.4 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>`; },
   cat2026(){
-    const d = window.OJ_G; if (!d) return null; const c = cats26(), sm = a => a.reduce((t, x) => t + (x || 0), 0), maq = sm(c.maqVenda) + sm(c.maqAlug), ins = sm(c.ins), ser = sm(c.ser), t = maq + ins + ser || 1;
-    const itens = [["#ED2393", "Máquinas", maq], ["#FF9F43", "Insumos", ins]].concat(c.temCen ? [["#4C7BF4", "Serviços", ser]] : []);
-    return `<div class="split"><div><span class="kicker">Máquinas × insumos${c.temCen ? " × serviços" : ""}</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
+    const d = window.OJ_G; if (!d) return null; const c = cats26(), sm = a => a.reduce((t, x) => t + (x || 0), 0), t = c.series.reduce((a, x) => a + sm(x.data), 0) || 1;
+    const itens = c.series.map(x => [x.cor, x.label, sm(x.data)]);
+    return `<div class="split"><div><span class="kicker">${c.temCen ? "OutletJet + VJR" : "Máquinas × insumos"}</span><div class="hl" style="font-size:2.8em">De onde vem o faturamento de 2026</div>
       <div class="rv" style="--d:.8s;display:grid;gap:1.4vh;margin-top:3vh">${itens.map(([cor, n, v]) => `<span class="pill" style="font-size:1.4em"><span class="dot" style="background:${cor};width:.8em;height:.8em"></span>${n} · ${pctA(v / t)}</span>`).join("")}</div>
-      ${c.temCen ? `<p class="rv muted" style="--d:1.2s;font-size:1.1em;margin-top:2vh">Aluguel de máquina conta em máquinas; insumo de aluguel já vem no valor do aluguel.</p>` : ""}</div>
+      ${c.temCen ? `<p class="rv muted" style="--d:1.2s;font-size:1.1em;margin-top:2vh">Soma = faturamento das duas empresas. Máquinas vendidas pelos fornecedores ficam fora (a empresa recebe comissão).</p>` : ""}</div>
       <div class="chartbox"><canvas data-chart="cat26"></canvas></div></div>`; },
   mes2026(){ const d = window.OJ_G; if (!d) return null;
-    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">${window.OJ_CEN ? "Máquinas, insumos e serviços" : "Máquinas e insumos"} mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
+    return `<span class="kicker">Faturamento 2026</span><div class="hl" style="font-size:2.6em">${window.OJ_CEN ? "Faturamento OutletJet + VJR" : "Máquinas e insumos"} mês a mês</div><div class="chartbox" style="height:60vh"><canvas data-chart="m26"></canvas></div>`; },
   mesatual(){ const S = DATA.sellers, m = mesAtualIdx(), T = DATA.team; if (!S.some(s => s.realM[m] > 0)) return null; // sem lançamentos no mês: a cena não entra
     const L = S.map(s => ({ s, p: s.metaM[m] ? s.realM[m] / s.metaM[m] : 0 })).sort((a, b) => b.p - a.p), top = Math.max(1, L[0].p);
     return `<span class="kicker">Mês atual · ${MESX[m]}</span><div class="hl" style="font-size:2.6em">Como cada um está indo no mês</div>
@@ -976,22 +975,22 @@ const SC = {
     const L = d.vendedores.map(v => ({ v, p: d.share ? (d.share[v] || 0) : d.insumos.concat(d.maquinas).filter(x => x.vend === v).reduce((t, x) => t + x.valor, 0) / tot })).sort((a, b) => b.p - a.p), top = Math.max(L[0] ? L[0].p : 1, .01);
     return `<span class="kicker">Ranking de vendas 2026 · participação no faturamento</span><div class="hl" style="font-size:2.6em">Quem mais vendeu em 2026</div>
       <div class="rk">${L.map((x, i) => `<div class="rrow ${i === 0 ? "lead" : ""}" style="--d:${.2 + i * .18}s;grid-template-columns:3.4em 3.6em minmax(0,1.1fr) minmax(0,1.8fr) 9em"><span class="p">${ord(i + 1)}</span><span class="av" style="background:${d.cor[x.v]}">${esc(initials(x.v))}</span><span class="nm">${esc(d.nome ? d.nome[x.v] : x.v)}</span><div class="rbar"><i data-w="${x.p / top * 100}" style="background:${d.cor[x.v]}"></i></div><b style="font-size:1.25em">${cnt(x.p, "pct", .4 + i * .18)}</b></div>`).join("")}</div>
-      <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">% do faturamento total da empresa em 2026 (máquinas + insumos com NF-e)</p>`; },
+      <p class="rv muted" style="--d:1.6s;margin-top:2.4vh;text-align:center">% das vendas com nota em 2026 (insumos e máquinas dos fornecedores)</p>`; },
   empresa(){ const T = DATA.team, none = DATA.ref < 0, bat = T.pctAno >= 1;
-    return `<div class="split" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div><span class="kicker">Faturamento da empresa</span>
-      <div class="hl" style="font-size:2.8em">${none ? "OutletJet · temporada " + ANO() : "OutletJet até " + MESX[DATA.refM]}</div>
+    return `<div class="split" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div><span class="kicker">Vendas da equipe · meta da empresa</span>
+      <div class="hl" style="font-size:2.8em">${none ? "Equipe · temporada " + ANO() : "Equipe até " + MESX[DATA.refM]}</div>
       <div class="money gt rv" style="--d:.3s;margin-top:2vh">${cnt(T.total, "brl", .4, 2400)}</div>
-      <p class="rv muted" style="--d:.7s;font-size:1.45em;margin:.7em 0">faturados de <b style="color:#F8F6F3">${brl(T.metaAno)}</b> da meta do ano</p>
+      <p class="rv muted" style="--d:.7s;font-size:1.45em;margin:.7em 0">vendidos de <b style="color:#F8F6F3">${brl(T.metaAno)}</b> da meta do ano</p><p class="rv muted" style="--d:.9s;font-size:1em;margin:-.3em 0 .8em">OutletJet + VJR + comissões de fornecedores (o que conta para a premiação)</p>
       <div class="rv" style="--d:1.1s;display:flex;gap:1em;flex-wrap:wrap"><span class="pill" style="font-size:1.2em">${bat ? "META DO ANO BATIDA!" : "Faltam " + brl(T.falta)}</span>${none ? "" : `<span class="pill" style="font-size:1.2em">${pctA(T.pctYTD)} da meta até ${MES[DATA.refM]}</span>`}</div></div>
       <div style="display:grid;place-items:center"><div class="gauge" data-p="${Math.min(100, T.pctAno * 100)}"><div><b class="big-num">${cnt(T.pctAno, "pct", .6, 2400)}</b><span class="muted" style="font-weight:700">da meta anual</span></div></div></div></div>`; },
   empresaMes(){ const T = DATA.team; if (DATA.ref < 0) return null;
-    return `<span class="kicker">Empresa mês a mês</span><div class="hl" style="font-size:2.5em">Faturamento da OutletJet × meta de cada mês</div>
+    return `<span class="kicker">Empresa mês a mês</span><div class="hl" style="font-size:2.5em">Vendas da equipe × meta de cada mês</div>
       <div class="chartbox" style="height:44vh"><canvas data-chart="emp"></canvas></div>
       <div class="kpis3" style="margin-top:2.4vh">${[["Melhor mês", T.best.i >= 0 ? MES[T.best.i] + " · " + brl(T.best.v) : "–"], ["Meses com meta batida", `${T.batidos} de ${DATA.ref + 1}`], ["Média por mês", brl(T.media)]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.6 + i * .2}s"><span>${a}</span><b style="font-size:2.1em">${b}</b></div>`).join("")}</div>`; },
   empresaRitmo(){ const T = DATA.team, r = DATA.ref; if (r < 0) return null; const fim = r >= 11, pp2 = T.metaAno ? T.proj / T.metaAno : 0, max = Math.max(T.metaAno, T.proj, 1);
-    return `<span class="kicker">Ritmo da empresa</span><div class="hl" style="font-size:2.6em">${fim ? "Como a OutletJet fechou " + ANO() : pp2 >= 1 ? "Nesse ritmo, a meta do ano vem!" : "Nesse ritmo, onde a OutletJet chega?"}</div>
-      <div class="kpis3">${[["Média faturada por mês", cnt(T.media, "brl", .4)], [fim ? "Faturamento do ano" : "Projeção para o ano", cnt(fim ? T.total : T.proj, "brl", .6)], [fim ? "Resultado" : T.falta ? `Precisa por mês até dez. (${T.restam} ${T.restam > 1 ? "meses" : "mês"})` : "Situação", fim || !T.falta ? (T.pctAno >= 1 ? "Meta batida!" : pctA(T.pctAno) + " da meta") : cnt(T.precisa, "brl", .8)]]
+    return `<span class="kicker">Ritmo da empresa</span><div class="hl" style="font-size:2.6em">${fim ? "Como a equipe fechou " + ANO() : pp2 >= 1 ? "Nesse ritmo, a meta do ano vem!" : "Nesse ritmo, onde a equipe chega?"}</div>
+      <div class="kpis3">${[["Média vendida por mês", cnt(T.media, "brl", .4)], [fim ? "Vendas do ano" : "Projeção para o ano", cnt(fim ? T.total : T.proj, "brl", .6)], [fim ? "Resultado" : T.falta ? `Precisa por mês até dez. (${T.restam} ${T.restam > 1 ? "meses" : "mês"})` : "Situação", fim || !T.falta ? (T.pctAno >= 1 ? "Meta batida!" : pctA(T.pctAno) + " da meta") : cnt(T.precisa, "brl", .8)]]
         .map(([a, b], i) => `<div class="kb rv" style="--d:${.3 + i * .2}s"><span>${a}</span><b style="font-size:2.3em">${b}</b></div>`).join("")}</div>
       <div class="race" style="margin-top:5vh;gap:3vh">${[[fim ? "Faturado" : "Projeção", fim ? T.total : T.proj, "var(--grad)"], ["Meta do ano", T.metaAno, "#FFDB3C"]].map(([n, v, c]) =>
         `<div class="rl" style="grid-template-columns:10em minmax(0,1fr) 12em"><span style="font-family:Sora;text-transform:uppercase">${n}</span><div class="trk"><i data-w="${v / max * 100}" style="background:${c}"></i></div><b>${brl(v)}</b></div>`).join("")}</div>
