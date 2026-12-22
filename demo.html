@@ -49,7 +49,7 @@ body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:
 <header class="top"><div class="wrap">
   <div class="brand"><span class="logos" role="img" aria-label="OutletJet e VJR Soluções Industriais"><i class="lg-oj"></i><b></b><i class="lg-vjr"></i></span>
     <div><small style="color:inherit;font-size:.78rem">Arena de</small><small style="color:inherit;font-size:.78rem">Vendas</small></div></div>
-  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#mural">Mural</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
+  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#mural">Mural</a><a href="#fornecedores">Fornecedores</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
   <span class="status" id="status">Carregando dados…</span>
   <button class="btn" id="btnRefresh" type="button">Atualizar</button>
   <button class="btn hot" id="btnTv" type="button">Iniciar transmissão</button>
@@ -162,6 +162,7 @@ table{width:100%;border-collapse:collapse}
 </div></section>
 <style>
 @media(max-width:1400px){.top .status{display:none}}
+@media(max-width:1500px){.nav{gap:10px}.nav a{font-size:.8rem}.top .brand>:not(.logos){display:none}}@media(max-width:1300px){.nav{gap:9px}.nav a{font-size:.8rem}}
 #mesano .ma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){#mesano .ma-grid{grid-template-columns:1fr}}
 #mesano .ma{padding:20px 22px}#mesano .ma-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 #mesano .ma h3{font-size:1.15rem;margin:0}#mesano .ma .hint{margin:0 0 14px}
@@ -828,6 +829,16 @@ const SC_COM = {
     return `<span class="kicker">Mural de conquistas</span><div class="hl" style="font-size:2.6em">O que a equipe já conquistou</div>
       <div class="cv-mural">${L.map((m, i) => `<div class="cv-mc rv" style="--d:${.3 + i * .15}s;--c:${m.c}"><span class="ic">${m.ic}</span><span class="tg">${esc(m.tg)}</span><b>${esc(m.t)}</b><span>${esc(m.x || "")}</span></div>`).join("")}</div>`; }
 };
+/* Metas de fornecedores na TV */
+function cenaForn(id){ const R = window.OJ_FORN_RESUMO && window.OJ_FORN_RESUMO(id); if (!R || !R.metaAno) return null;
+  const p = R.realAno / R.metaAno, top = Math.max(...R.rk.map(x => x.p), 1), u = R.ult[0];
+  return `<div style="display:flex;align-items:center;gap:2vw;flex-wrap:wrap"><span style="background:#fff;border-radius:22px;padding:1.4vh 1.6vw;display:inline-flex"><img src="${R.logo}" alt="${esc(R.f.nome)}" style="height:7vh;width:auto"></span>
+      <div><span class="kicker" style="color:${R.cor[1]}">Meta de fornecedor · ${ANO()}</span><div class="hl" style="font-size:2.2em;margin:.2em 0 0">${esc(R.f.metaNome)}</div></div></div>
+    <div class="split" style="margin-top:3vh;align-items:start">
+      <div><div style="font:800 7em/1 Sora" class="gt">${cnt(p, "pct", .4)}</div><p style="font:600 1.5em Sora;margin:.4em 0">${R.realAno} de ${R.metaAno} unidades da meta do ano</p>
+        <div class="trk" style="height:2.2vh;max-width:40vw"><i data-w="${Math.min(100, p * 100)}" style="background:linear-gradient(90deg,${R.cor[0]},${R.cor[1]})"></i></div>
+        <p class="muted" style="font-size:1.2em;margin-top:2vh">${MESX[R.ate]}: ${R.mesReal} de ${R.mesMeta} · ${R.realAte >= R.metaAte ? "no ritmo da meta" : `faltam ${R.metaAte - R.realAte} para o ritmo`}${u ? `<br>Última venda: <b>${esc(u.cli)}</b> (${esc(u.vend)}, ${MESX[u.mes - 1].toLowerCase()})` : ""}</p></div>
+      <div class="race" style="gap:2vh">${R.rk.map((x, i) => `<div class="cli rv" style="--d:${.4 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(x.v)}</span><div class="trk"><i data-w="${x.p / top * 100}" style="background:${R.cor[0]}"></i></div><b style="text-align:right">${x.real}/${x.meta}</b></div>`).join("")}</div></div>`; }
 /* tempo de tela próprio de algumas cenas */
 function durCena(id){ const C = COMv();
   if (id === "galeria" && C) return Math.min(C.galeria.length, C.config.maxFotos || 8) * (C.config.segFoto || 7) * 1000;
@@ -901,7 +912,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"],["fornKoretech","Meta Koretech"],["fornCodeline","Meta Codeline"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -990,6 +1001,7 @@ const SC = {
       <div class="race" style="margin-top:3vh;gap:2.2vh">${T.topCli.map((c, i) => `<div class="cli rv" style="--d:${.3 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(c.name)}</span><div class="trk"><i data-w="${c.share / top * 100}" style="background:var(--grad)"></i></div><b style="text-align:right">${cnt(c.share, "pct", .5 + i * .15)}</b></div>`).join("")}</div>
       <div class="rv" style="--d:1.6s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:4vh"><span class="pill" style="font-size:1.2em">Esses ${T.topCli.length} somam ${pctA(soma)} do faturamento</span>${T.cli && !DATA.empresa ? `<span class="pill" style="font-size:1.2em">${pctA(T.ativos / T.cli)} da carteira já comprou</span>` : ""}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:2vh;text-align:center">% = parte do faturamento da empresa no ano</p>`; },
+  fornKoretech(){ return cenaForn("KORETECH"); }, fornCodeline(){ return cenaForn("CODELINE"); },
   vjrmes(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const t = D.S(D.tot), n = D.S(D.at), tec = D.S(D.tec);
     return `<span class="kicker">VJR Soluções · 2026</span><div class="hl" style="font-size:2.4em">VJR mês a mês</div>
       <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">${brl(t)} no ano</span><span class="pill" style="font-size:1.15em">${n} atendimentos técnicos</span>${n ? `<span class="pill" style="font-size:1.15em">média de ${brl(tec / n)} por atendimento</span>` : ""}</div>
@@ -1107,7 +1119,7 @@ const GRUPOS = {
   abertura: ["saudacao","aniversario","comunicado"],
   ranking: ["lider","podio","podiofat","disputa","ranking","rank2026","crescimento","destaque","meta","evolucao","numeros"],
   mes: ["mesatual","anotodo"],
-  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","empresaClientes","servicosClientes"],
+  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","fornKoretech","fornCodeline","empresaClientes","servicosClientes"],
   pausa: ["mural","galeria","saudacao2","comunicado2"]
 };
 function roteiroSeq(L, ordem, inverte){

@@ -146,6 +146,7 @@ body.gas.v-arena #viewArena{display:block}
 
 /* cabeçalho cabe numa linha só mesmo com o item novo do menu */
 .top .nav{gap:14px}.top .nav a{font-size:.86rem}
+@media(max-width:1500px){.top .nav{gap:9px}.top .nav a{font-size:.8rem}}
 @media(max-width:1400px){.top .status{display:none}}
 /* ===== navegação da gestão + animações no estilo da Arena ===== */
 .top .nav a.navg{color:var(--g3)}.top .nav a.navg.on{color:var(--inv-text);border-color:var(--g3)}
@@ -229,7 +230,7 @@ body.demo .demo-bar{display:flex}.demo-bar button{min-height:36px;border-radius:
 <header class="top"><div class="wrap">
   <div class="brand"><span class="logos" role="img" aria-label="OutletJet e VJR Soluções Industriais"><i class="lg-oj"></i><b></b><i class="lg-vjr"></i></span>
     <div><small style="color:inherit;font-size:.78rem">Arena de</small><small style="color:inherit;font-size:.78rem">Vendas</small></div></div>
-  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#mural">Mural</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
+  <nav class="nav" aria-label="Seções"><a href="#placar">Placar</a><a href="#ranking">Ranking</a><a href="#mesano">Mês e ano</a><a href="#mural">Mural</a><a href="#fornecedores">Fornecedores</a><a href="#duelo">Sua corrida</a><a href="#graficos">Gráficos</a><a href="#clientes">Clientes</a></nav>
   <span class="status" id="status">Carregando dados…</span>
   <button class="btn" id="btnRefresh" type="button">Atualizar</button>
   <button class="btn hot" id="btnTv" type="button">Iniciar transmissão</button>
@@ -342,6 +343,7 @@ table{width:100%;border-collapse:collapse}
 </div></section>
 <style>
 @media(max-width:1400px){.top .status{display:none}}
+@media(max-width:1500px){.nav{gap:10px}.nav a{font-size:.8rem}.top .brand>:not(.logos){display:none}}@media(max-width:1300px){.nav{gap:9px}.nav a{font-size:.8rem}}
 #mesano .ma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){#mesano .ma-grid{grid-template-columns:1fr}}
 #mesano .ma{padding:20px 22px}#mesano .ma-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 #mesano .ma h3{font-size:1.15rem;margin:0}#mesano .ma .hint{margin:0 0 14px}
@@ -926,6 +928,102 @@ body.cv #central { display: block; }
 })();
 </script>
 
+<style>
+#fornecedores .fz-tg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+#fornecedores .fz-tg button{display:flex;align-items:center;gap:10px;border:2px solid var(--border,#E7E1DA);background:#fff;border-radius:16px;padding:8px 16px;cursor:pointer;font-weight:800;color:var(--muted,#6B635D)}
+#fornecedores .fz-tg button img{height:30px;width:auto;display:block}
+#fornecedores .fz-tg button[aria-pressed="true"]{border-color:var(--fz,#ED2393);box-shadow:0 6px 18px rgba(0,0,0,.08);color:var(--ink,#1E1B19)}
+#fornecedores .fz-hd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+#fornecedores .fz-logo{background:#fff;border-radius:16px;padding:10px 16px;border:1px solid var(--border,#E7E1DA)}
+#fornecedores .fz-logo img{height:44px;width:auto;display:block}
+#fornecedores .fz-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){#fornecedores .fz-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#fornecedores .fz-k{background:var(--surface,#fff);border:1px solid var(--border,#E7E1DA);border-radius:18px;padding:14px 16px;display:grid;gap:4px}
+#fornecedores .fz-k span{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6B635D)}
+#fornecedores .fz-k b{font:800 1.6rem Sora;color:var(--ink,#1E1B19)}
+#fornecedores .fz-k small{color:var(--muted,#6B635D)}
+#fornecedores .fz-k.hero{background:linear-gradient(135deg,var(--fz,#ED2393),var(--fz2,#FF9F43));border:0;color:#fff}
+#fornecedores .fz-k.hero span,#fornecedores .fz-k.hero small,#fornecedores .fz-k.hero b{color:#fff}
+#fornecedores .fz-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:4px}
+#fornecedores .fz-bar i{display:block;height:100%;background:#fff;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#fornecedores .fz-rk{display:grid;gap:10px;margin-top:6px}
+#fornecedores .fz-rk div{display:grid;grid-template-columns:26px minmax(0,110px) minmax(0,1fr) 92px;gap:10px;align-items:center}
+#fornecedores .fz-rk .tr{height:12px;background:var(--surface-2,#F4F0EB);border-radius:99px;overflow:hidden}
+#fornecedores .fz-rk .tr i{display:block;height:100%;border-radius:99px;background:var(--fz,#ED2393);width:0;transition:width 1.2s}
+#fornecedores .fz-ls{display:grid;gap:8px;margin-top:6px}
+#fornecedores .fz-ls div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2,#F7F3EE)}
+#fornecedores .fz-ls b{font-size:.9rem}#fornecedores .fz-ls small{color:var(--muted,#6B635D);display:block}
+#fornecedores .fz-ls em{font-style:normal;font-weight:800;color:var(--fz,#ED2393);font-size:.8rem}
+</style>
+<script>
+/* ===================== Metas de fornecedores (Koretech e Codeline) ===================== */
+(function () {
+  const $ = s => document.querySelector(s);
+  const MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"], MESX = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const brl = v => "R$ " + Math.round(v || 0).toLocaleString("pt-BR");
+  const pc = v => (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + "%";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const S = a => (a || []).reduce((t, x) => t + (x || 0), 0);
+  const COR = { KORETECH: ["#1F5F8B", "#3FA3D6"], CODELINE: ["#C8303A", "#1E1B19"] };
+  const LOGO = { KORETECH: "logo-koretech.png", CODELINE: "logo-codeline.png" };
+  const CORV = { Deisiane: "#ED2393", Liliane: "#7B5CD6", Joubert: "#FF9F43", Gustavo: "#14B8A6", Vladimir: "#2446A6" };
+  let atual = "KORETECH", ch = [];
+  const mesAtual = () => { const n = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })); return n.getFullYear() === 2026 ? n.getMonth() : 11; };
+  /* números de um fornecedor (usados na página e na TV) */
+  function resumo(f) {
+    const ate = mesAtual(), vend = Object.keys(f.meta || {}).filter(v => S(f.meta[v]) || S(f.real[v]));
+    const metaT = MES.map((_, i) => vend.reduce((t, v) => t + (f.meta[v][i] || 0), 0)), realT = MES.map((_, i) => vend.reduce((t, v) => t + (f.real[v][i] || 0), 0));
+    const metaAno = S(metaT), realAno = S(realT), metaAte = S(metaT.slice(0, ate + 1)), realAte = S(realT.slice(0, ate + 1));
+    const rk = vend.map(v => ({ v, real: S(f.real[v]), meta: S(f.meta[v]), metaAte: S(f.meta[v].slice(0, ate + 1)) })).map(x => Object.assign(x, { p: x.meta ? x.real / x.meta : 0 })).sort((a, b) => b.p - a.p || b.real - a.real);
+    const tipos = {}; (f.vendas || []).forEach(x => { tipos[x.tipo] = (tipos[x.tipo] || 0) + (x.qtd || 1); });
+    const ult = (f.vendas || []).filter(x => x.mes).sort((a, b) => b.mes - a.mes).slice(0, 6);
+    return { ate, vend, metaT, realT, metaAno, realAno, metaAte, realAte, rk, tipos, ult, fat: S(f.fatMes), com: S(f.comissaoMes), mesReal: realT[ate], mesMeta: metaT[ate] };
+  }
+  window.OJ_FORN_RESUMO = id => { const F = window.OJ_FORN, f = F && F.lista && F.lista.find(x => x.id === id); return f && f.temMeta ? Object.assign({ f, logo: LOGO[id], cor: COR[id] }, resumo(f)) : null; };
+
+  function secao() {
+    let s = $("#fornecedores"); if (s) return s;
+    const ref = $("#empresa2026") || $("#graficos"); if (!ref) return null;
+    s = document.createElement("section"); s.className = "band"; s.id = "fornecedores"; ref.after(s); return s;
+  }
+  function render() {
+    const F = window.OJ_FORN; if (!F || !F.lista || !F.lista.some(f => f.temMeta)) return;
+    const s = secao(); if (!s) return;
+    const L = F.lista.filter(f => f.temMeta); if (!L.find(f => f.id === atual)) atual = L[0].id;
+    const f = L.find(x => x.id === atual), R = resumo(f), c = COR[f.id] || ["#ED2393", "#FF9F43"];
+    s.style.setProperty("--fz", c[0]); s.style.setProperty("--fz2", c[1]);
+    const top = Math.max(...R.rk.map(x => x.p), 1);
+    s.innerHTML = `<div class="wrap"><span class="eyebrow" style="color:${c[0]}">Parceiros · metas de venda 2026</span><h2 style="font-size:clamp(28px,4vw,44px);margin:8px 0 6px">Metas de fornecedores</h2>
+      <p style="color:var(--muted);margin:0 0 6px;max-width:72ch">Meta de equipamentos de cada vendedor (planilha de metas) e as máquinas vendidas de cada fornecedor (planilha de comissões de fornecedores). Por vendedor aparecem só quantidades e %.</p>
+      <div class="fz-tg" role="group" aria-label="Fornecedor">${L.map(x => `<button type="button" data-fz="${x.id}" aria-pressed="${x.id === atual}" style="--fz:${(COR[x.id] || [])[0]}"><img src="${LOGO[x.id]}" alt="${esc(x.nome)}"></button>`).join("")}</div>
+      <div class="fz-hd"><div><b style="font:800 1.25rem Sora">${esc(f.metaNome)}</b><div style="color:var(--muted)">Meta da equipe em 2026: ${R.metaAno} unidades · até ${MESX[R.ate].toLowerCase()}: ${R.metaAte}</div></div></div>
+      <div class="fz-kp">
+        <div class="fz-k hero"><span>Meta do ano</span><b>${R.realAno} de ${R.metaAno}</b><small>${pc(R.metaAno ? R.realAno / R.metaAno : 0)} da meta · ${R.realAte >= R.metaAte ? "no ritmo" : `faltam ${R.metaAte - R.realAte} para o ritmo até ${MESX[R.ate].toLowerCase()}`}</small><div class="fz-bar"><i data-fzw="${Math.min(100, R.metaAno ? R.realAno / R.metaAno * 100 : 0)}"></i></div></div>
+        <div class="fz-k"><span>${MESX[R.ate]}</span><b>${R.mesReal} de ${R.mesMeta}</b><small>unidades no mês</small></div>
+        <div class="fz-k"><span>Máquinas ${esc(f.nome)} vendidas</span><b>${brl(R.fat)}</b><small>${S(f.unidMes)} unidades com nota em 2026 (todos os modelos)</small></div>
+        <div class="fz-k"><span>Comissões recebidas</span><b>${brl(R.com)}</b><small>pagas pela ${esc(f.nome)} em 2026</small></div></div>
+      <div class="g2"><div class="pn"><h3>Meta × vendido mês a mês</h3><p class="sub">${esc(f.metaNome)}: unidades vendidas pela equipe (barras) e meta do mês (linha).</p><div class="cbox"><canvas id="fzMes"></canvas></div></div>
+        <div class="pn"><h3>Vendedores</h3><p class="sub">Unidades vendidas no ano e % da meta anual de cada um.</p>
+          <div class="fz-rk">${R.rk.map((x, i) => `<div><b style="font-family:Sora;color:var(--fz)">${i + 1}º</b><b>${esc(x.v)}</b><div class="tr"><i data-fzw="${x.p / top * 100}" style="background:${CORV[x.v] || "var(--fz)"}"></i></div><span style="text-align:right;font-weight:700">${x.real}/${x.meta} · ${pc(x.p)}</span></div>`).join("")}</div></div></div>
+      <div class="g2"><div class="pn"><h3>O que foi vendido</h3><p class="sub">Máquinas ${esc(f.nome)} com nota em 2026, por tipo (unidades).</p><div class="cbox"><canvas id="fzTipos"></canvas></div></div>
+        <div class="pn"><h3>Últimas vendas</h3><p class="sub">Máquinas ${esc(f.nome)} mais recentes.</p><div class="fz-ls">${R.ult.map(x => `<div><em>${MES[x.mes - 1]}</em><span><b>${esc(x.cli)}</b><small>${esc(x.prod)}</small></span><span style="text-align:right"><b>${x.qtd} un.</b><small>${esc(x.vend)}</small></span></div>`).join("") || `<p class="hint">Nenhuma venda com data em 2026.</p>`}</div></div></div></div>`;
+    s.querySelectorAll("[data-fz]").forEach(b => b.onclick = () => { atual = b.dataset.fz; render(); });
+    setTimeout(() => s.querySelectorAll("[data-fzw]").forEach(i => i.style.width = i.dataset.fzw + "%"), 60);
+    ch.forEach(x => x.destroy()); ch = [];
+    if (typeof Chart === "undefined") return;
+    ch.push(new Chart($("#fzMes"), { type: "bar", data: { labels: MES, datasets: [
+      { label: "Vendidas", data: R.realT, backgroundColor: c[0], borderRadius: 6, order: 2 },
+      { type: "line", label: "Meta", data: R.metaT, borderColor: "#FFB020", backgroundColor: "#FFB020", borderDash: [6, 4], tension: .3, pointRadius: 3, borderWidth: 2.5, order: 1 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { usePointStyle: true } }, tooltip: { callbacks: { label: x => ` ${x.dataset.label}: ${x.parsed.y} un.` } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } } } }));
+    const T = Object.entries(R.tipos).sort((a, b) => b[1] - a[1]);
+    ch.push(new Chart($("#fzTipos"), { type: "doughnut", data: { labels: T.map(x => x[0]), datasets: [{ data: T.map(x => x[1]), backgroundColor: [c[0], c[1], "#FFB020", "#14B8A6", "#7B5CD6", "#94A3B8"], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true } }, tooltip: { callbacks: { label: x => ` ${x.label}: ${x.parsed} un.` } } } } }));
+  }
+  window.addEventListener("oj:dados", render);
+  if (window.OJ_FORN) render();
+})();
+</script>
+
 <footer><div class="wrap">OutletJet Soluções Industriais · Arena de Vendas · percentuais da planilha de metas comerciais</div></footer>
 
 <style>
@@ -1111,7 +1209,7 @@ dialog::backdrop{background:rgba(11,10,10,.6)}
   /* ---- leitura da fonte pública (uma chamada traz tudo; renovada a cada 5 min) ---- */
   let api = null, apiT = 0;
   function dados() {
-    if (!api || Date.now() - apiT > 300000) { apiT = Date.now(); const p = window.__ojFetch(window.OJ_API, { cache: "no-store" }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.erro || "fonte indisponível"); window.OJ_CEN = j.central && !j.central.erro ? j.central : null; window.OJ_COM = j.com || null; usar(j.g); return j; });
+    if (!api || Date.now() - apiT > 300000) { apiT = Date.now(); const p = window.__ojFetch(window.OJ_API, { cache: "no-store" }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.erro || "fonte indisponível"); window.OJ_CEN = j.central && !j.central.erro ? j.central : null; window.OJ_COM = j.com || null; window.OJ_FORN = j.forn || null; usar(j.g); try { window.dispatchEvent(new Event("oj:dados")); } catch (e) {} return j; });
       api = api ? p.catch(() => api) : p; }
     return api;
   }
@@ -1698,6 +1796,16 @@ const SC_COM = {
     return `<span class="kicker">Mural de conquistas</span><div class="hl" style="font-size:2.6em">O que a equipe já conquistou</div>
       <div class="cv-mural">${L.map((m, i) => `<div class="cv-mc rv" style="--d:${.3 + i * .15}s;--c:${m.c}"><span class="ic">${m.ic}</span><span class="tg">${esc(m.tg)}</span><b>${esc(m.t)}</b><span>${esc(m.x || "")}</span></div>`).join("")}</div>`; }
 };
+/* Metas de fornecedores na TV */
+function cenaForn(id){ const R = window.OJ_FORN_RESUMO && window.OJ_FORN_RESUMO(id); if (!R || !R.metaAno) return null;
+  const p = R.realAno / R.metaAno, top = Math.max(...R.rk.map(x => x.p), 1), u = R.ult[0];
+  return `<div style="display:flex;align-items:center;gap:2vw;flex-wrap:wrap"><span style="background:#fff;border-radius:22px;padding:1.4vh 1.6vw;display:inline-flex"><img src="${R.logo}" alt="${esc(R.f.nome)}" style="height:7vh;width:auto"></span>
+      <div><span class="kicker" style="color:${R.cor[1]}">Meta de fornecedor · ${ANO()}</span><div class="hl" style="font-size:2.2em;margin:.2em 0 0">${esc(R.f.metaNome)}</div></div></div>
+    <div class="split" style="margin-top:3vh;align-items:start">
+      <div><div style="font:800 7em/1 Sora" class="gt">${cnt(p, "pct", .4)}</div><p style="font:600 1.5em Sora;margin:.4em 0">${R.realAno} de ${R.metaAno} unidades da meta do ano</p>
+        <div class="trk" style="height:2.2vh;max-width:40vw"><i data-w="${Math.min(100, p * 100)}" style="background:linear-gradient(90deg,${R.cor[0]},${R.cor[1]})"></i></div>
+        <p class="muted" style="font-size:1.2em;margin-top:2vh">${MESX[R.ate]}: ${R.mesReal} de ${R.mesMeta} · ${R.realAte >= R.metaAte ? "no ritmo da meta" : `faltam ${R.metaAte - R.realAte} para o ritmo`}${u ? `<br>Última venda: <b>${esc(u.cli)}</b> (${esc(u.vend)}, ${MESX[u.mes - 1].toLowerCase()})` : ""}</p></div>
+      <div class="race" style="gap:2vh">${R.rk.map((x, i) => `<div class="cli rv" style="--d:${.4 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(x.v)}</span><div class="trk"><i data-w="${x.p / top * 100}" style="background:${R.cor[0]}"></i></div><b style="text-align:right">${x.real}/${x.meta}</b></div>`).join("")}</div></div>`; }
 /* tempo de tela próprio de algumas cenas */
 function durCena(id){ const C = COMv();
   if (id === "galeria" && C) return Math.min(C.galeria.length, C.config.maxFotos || 8) * (C.config.segFoto || 7) * 1000;
@@ -1771,7 +1879,7 @@ const annLine = e => e.type === "abertura" ? `${e.who} fez a primeira venda e as
 function toast(e){ const d = document.createElement("div"); d.className = "alert"; d.innerHTML = `<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`; $("#alerts").prepend(d); setTimeout(() => d.remove(), 12000); }
 
 /* ======================= TRANSMISSÃO ======================= */
-const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"]];
+const SCENES = [["saudacao","Saudação (bom dia etc.)"],["aniversario","Aniversários da equipe"],["comunicado","Comunicados e campanhas"],["lider","Líder do ranking"],["podio","Pódio da equipe"],["podiofat","Pódio do faturamento"],["fat2026","Faturamento 2026"],["empresa","Faturamento da empresa"],["disputa","A disputa está acirrada"],["ranking","Classificação geral"],["mural","Mural de conquistas"],["mesatual","Mês atual"],["anotodo","Ano todo"],["rank2026","Ranking de vendas 2026"],["crescimento","Quem mais cresceu"],["galeria","Galeria de imagens"],["saudacao2","Saudação (meio da volta)"],["comunicado2","Mais um comunicado"],["numeros","Números da equipe"],["cat2026","Máquinas × insumos 2026"],["empresaMes","Empresa mês a mês"],["evolucao","Evolução mês a mês"],["mes2026","Faturamento 2026 mês a mês"],["meta","A corrida pela meta"],["empresaRitmo","Ritmo da empresa"],["destaque","Destaque individual"],["empresaClientes","Maiores clientes"],["servicosClientes","Clientes que mais contratam serviços"],["vjrmes","VJR mês a mês"],["ojvjr","OutletJet × VJR"],["fornKoretech","Meta Koretech"],["fornCodeline","Meta Codeline"]];
 const OLD_SCENES = ["lider","podio","disputa","ranking","crescimento","numeros","evolucao","meta","destaque"];
 function cfg(){ const st = store.get("tvcfg2", {}), c = Object.assign({ sec:10, refresh:2, auto:false, demoStep:75, slides: SCENES.map(s => s[0]) }, st);
   if (st.slides){ const known = st.known || OLD_SCENES; c.slides = c.slides.concat(SCENES.map(s => s[0]).filter(id => !known.includes(id) && !c.slides.includes(id))); }
@@ -1860,6 +1968,7 @@ const SC = {
       <div class="race" style="margin-top:3vh;gap:2.2vh">${T.topCli.map((c, i) => `<div class="cli rv" style="--d:${.3 + i * .15}s"><span class="p">${i + 1}º</span><span class="n">${esc(c.name)}</span><div class="trk"><i data-w="${c.share / top * 100}" style="background:var(--grad)"></i></div><b style="text-align:right">${cnt(c.share, "pct", .5 + i * .15)}</b></div>`).join("")}</div>
       <div class="rv" style="--d:1.6s;display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:4vh"><span class="pill" style="font-size:1.2em">Esses ${T.topCli.length} somam ${pctA(soma)} do faturamento</span>${T.cli && !DATA.empresa ? `<span class="pill" style="font-size:1.2em">${pctA(T.ativos / T.cli)} da carteira já comprou</span>` : ""}</div>
       <p class="rv muted" style="--d:1.8s;margin-top:2vh;text-align:center">% = parte do faturamento da empresa no ano</p>`; },
+  fornKoretech(){ return cenaForn("KORETECH"); }, fornCodeline(){ return cenaForn("CODELINE"); },
   vjrmes(){ const D = window.OJ_VJR && window.OJ_VJR(); if (!D || !window.OJ_VJR_CFG) return null; const t = D.S(D.tot), n = D.S(D.at), tec = D.S(D.tec);
     return `<span class="kicker">VJR Soluções · 2026</span><div class="hl" style="font-size:2.4em">VJR mês a mês</div>
       <div style="display:flex;gap:1em;flex-wrap:wrap;margin:1.2vh 0 1vh"><span class="pill" style="font-size:1.15em">${brl(t)} no ano</span><span class="pill" style="font-size:1.15em">${n} atendimentos técnicos</span>${n ? `<span class="pill" style="font-size:1.15em">média de ${brl(tec / n)} por atendimento</span>` : ""}</div>
@@ -1977,7 +2086,7 @@ const GRUPOS = {
   abertura: ["saudacao","aniversario","comunicado"],
   ranking: ["lider","podio","podiofat","disputa","ranking","rank2026","crescimento","destaque","meta","evolucao","numeros"],
   mes: ["mesatual","anotodo"],
-  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","empresaClientes","servicosClientes"],
+  empresa: ["fat2026","empresa","empresaMes","mes2026","empresaRitmo","cat2026","vjrmes","ojvjr","fornKoretech","fornCodeline","empresaClientes","servicosClientes"],
   pausa: ["mural","galeria","saudacao2","comunicado2"]
 };
 function roteiroSeq(L, ordem, inverte){
